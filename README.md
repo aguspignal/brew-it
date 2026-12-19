@@ -1,10 +1,10 @@
 # Caffeine Tracker
 
-Android caffeine tracker built with Expo (SDK 58), Expo Router and TypeScript. The caffeine data and model are specified in [data.md](data.md).
+Android caffeine tracker built with Expo (SDK 58), Expo Router and TypeScript. The caffeine data and model are specified in [data.md](data.md)
 
 ## Run it
 
-The app runs in a custom **development build** made by EAS (cloud), not Expo Go.
+The app runs in a custom **development build** made by EAS (cloud)
 
 1. Log in to Expo once: `npx eas-cli@latest login`
 2. Link the project once: `npx eas-cli@latest init`
@@ -40,7 +40,3 @@ src/
   i18n/           English + Spanish strings, language follows the phone
   constants/      Theme tokens (coffee palette, light/dark), sources
 ```
-
-## Status
-
-Scaffold and core model. Today shows the model's numbers as text, and the add-drink sheet has a temporary quick-add list. The curve, the full logging flow, history and settings controls come next.
