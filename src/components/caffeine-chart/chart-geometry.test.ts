@@ -8,6 +8,7 @@ import {
   linePath,
   makeScales,
   mgAxis,
+  mgLabelInset,
   peakIn,
   readingAt,
   samplePoints,
@@ -56,6 +57,13 @@ describe('peakIn', () => {
   });
 });
 
+describe('mgLabelInset', () => {
+  it('fits the widest mg label plus the gap to the plot', () => {
+    expect(mgLabelInset(100)).toBe(3 * 7 + 6);
+    expect(mgLabelInset(1200)).toBe(4 * 7 + 6);
+  });
+});
+
 describe('mgAxis', () => {
   it('leaves room above the peak in round steps', () => {
     expect(mgAxis(150, 60)).toEqual({ maxMg: 200, ticks: [0, 50, 100, 150, 200] });
@@ -69,9 +77,15 @@ describe('mgAxis', () => {
 });
 
 describe('timeTicks', () => {
-  it('marks 00, 06, 12 and 18 on the local clock', () => {
+  it('marks every 4 hours from midnight on the local clock', () => {
+    const ticks = timeTicks({ startMs: at(15, 9), endMs: at(16, 9) });
+    expect(ticks).toEqual([at(15, 12), at(15, 16), at(15, 20), at(16, 0), at(16, 4), at(16, 8)]);
+  });
+
+  it('includes ticks on the range edges', () => {
     const ticks = timeTicks({ startMs: at(15, 8), endMs: at(16, 8) });
-    expect(ticks).toEqual([at(15, 12), at(15, 18), at(16, 0), at(16, 6)]);
+    expect(ticks[0]).toBe(at(15, 8));
+    expect(ticks.at(-1)).toBe(at(16, 8));
   });
 });
 

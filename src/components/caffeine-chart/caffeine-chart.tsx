@@ -10,10 +10,12 @@ import type { SleepSettings } from '@/domain/projection';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
-import { type ChartGeometry, type Reading, chartGeometry, readingAt } from './chart-geometry';
+import { type ChartGeometry, MG_LABEL, type Reading, chartGeometry, readingAt } from './chart-geometry';
 
 const HEIGHT = 280;
 const LABEL_SIZE = Type.caption.fontSize;
+/** Hour labels under the plot: a little smaller than the other labels so six or seven fit. */
+const TIME_LABEL_SIZE = LABEL_SIZE - 2;
 const MARKER_RADIUS = 4;
 /** Time labels closer than this to a plot edge are anchored to that edge so they are not cut off. */
 const EDGE_LABEL_DP = 20;
@@ -175,7 +177,7 @@ const ChartLayers = memo(function ChartLayers({ g, colors, timeLabels, nowLabel,
         <G key={tick.mg}>
           <Line x1={plot.left} x2={right} y1={tick.y} y2={tick.y} stroke={colors.outline} strokeWidth={1} />
           <SvgText
-            x={plot.left - Spacing.one - Spacing.half}
+            x={plot.left - MG_LABEL.gapDp}
             y={tick.y + LABEL_SIZE / 3}
             fontSize={LABEL_SIZE}
             fill={colors.textSecondary}
@@ -191,7 +193,7 @@ const ChartLayers = memo(function ChartLayers({ g, colors, timeLabels, nowLabel,
           <SvgText
             x={tick.x}
             y={g.height - Spacing.one}
-            fontSize={LABEL_SIZE}
+            fontSize={TIME_LABEL_SIZE}
             fill={colors.textSecondary}
             textAnchor={
               tick.x - plot.left < EDGE_LABEL_DP ? 'start' : right - tick.x < EDGE_LABEL_DP ? 'end' : 'middle'

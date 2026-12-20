@@ -10,10 +10,17 @@ import { atTimeOfDay } from '@/domain/time-of-day';
 export const CHART_HOURS = { past: 6, future: 18 } as const;
 /** Minutes between plotted samples, aligned to the clock so the shape does not shift each minute. */
 export const SAMPLE_STEP_MIN = 5;
-/** Hours between time labels, on the local clock (00, 06, 12, 18). */
-export const TIME_TICK_HOURS = 6;
-/** Space around the plot for the axis labels and the "now" label, in dp. */
-export const PLOT_INSETS = { left: 36, right: 8, top: 18, bottom: 22 } as const;
+/** Hours between time labels, on the local clock (00, 04, 08, 12, 16, 20). */
+export const TIME_TICK_HOURS = 4;
+/** Space around the plot for the time labels and the "now" label, in dp. The left side fits the mg labels. */
+export const PLOT_INSETS = { right: 8, top: 18, bottom: 22 } as const;
+/** Width of one digit of the 12 sp mg labels, rounded up, and the gap between a label and the plot. */
+export const MG_LABEL = { digitDp: 7, gapDp: 6 } as const;
+
+/** Left inset just wide enough for the widest mg label, so the labels sit close to the screen edge. */
+export function mgLabelInset(maxMg: number): number {
+  return String(Math.round(maxMg)).length * MG_LABEL.digitDp + MG_LABEL.gapDp;
+}
 
 export type TimeRange = { startMs: number; endMs: number };
 export type Point = { ms: number; mg: number };
@@ -154,14 +161,15 @@ const inRange = (ms: number, r: TimeRange) => ms >= r.startMs && ms <= r.endMs;
 export function chartGeometry(input: ChartInput, size: { width: number; height: number }): ChartGeometry {
   const { curve, nowMs, thresholdMg, sleep } = input;
   const range = chartWindow(nowMs);
-  const plot: Plot = {
-    left: PLOT_INSETS.left,
-    top: PLOT_INSETS.top,
-    width: Math.max(1, size.width - PLOT_INSETS.left - PLOT_INSETS.right),
-    height: Math.max(1, size.height - PLOT_INSETS.top - PLOT_INSETS.bottom),
-  };
   const peak = peakIn(curve, range.startMs, range.endMs);
   const axis = mgAxis(peak.mg, thresholdMg);
+  const left = mgLabelInset(axis.maxMg);
+  const plot: Plot = {
+    left,
+    top: PLOT_INSETS.top,
+    width: Math.max(1, size.width - left - PLOT_INSETS.right),
+    height: Math.max(1, size.height - PLOT_INSETS.top - PLOT_INSETS.bottom),
+  };
   const scales = makeScales(range, axis.maxMg, plot);
 
   // Each reset drops the level within one minute: plot the minute before it and the reset itself.
