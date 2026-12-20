@@ -19,6 +19,34 @@ export const BREW_YIELD_MG_PER_G = {
 
 export type BrewMethod = keyof typeof BREW_YIELD_MG_PER_G;
 
+/** Prefilled dose when logging, for every method except the espresso family. */
+const DEFAULT_CUP_DOSE = { grams: 12, waterMl: 200 } as const;
+
+/** Prefilled dose per method when logging (app defaults). Espresso uses a common 18 g double shot. */
+export const DEFAULT_BREW_DOSE: Record<BrewMethod, { grams: number; waterMl: number }> = {
+  pourOver: DEFAULT_CUP_DOSE,
+  drip: DEFAULT_CUP_DOSE,
+  aeropress: DEFAULT_CUP_DOSE,
+  frenchPress: DEFAULT_CUP_DOSE,
+  coldBrew: DEFAULT_CUP_DOSE,
+  moka: DEFAULT_CUP_DOSE,
+  espresso: { grams: 18, waterMl: 36 }, // ≈1:2 (data.md)
+  lungo: { grams: 18, waterMl: 45 }, // ≈1:2.5 (data.md)
+  ristretto: { grams: 18, waterMl: 18 }, // ≈1:1 (data.md)
+};
+
+/** Default time over which a coffee is drunk, for every method. */
+export const DEFAULT_DRINK_DURATION_MIN = 5;
+
+export type BeanSpecies = 'arabica' | 'robusta';
+
+export const robustaShareOf = (species: BeanSpecies) => (species === 'robusta' ? 1 : 0);
+
+/** Brew ratio as ml of water per gram of coffee (e.g. 16.7 for 18 g / 300 ml); null if grams is 0. */
+export function brewRatio(grams: number, waterMl: number): number | null {
+  return grams > 0 ? waterMl / grams : null;
+}
+
 /** Methods that often make a batch to share: ask how much of it was drunk. */
 export const SHARED_BREW_METHODS: readonly BrewMethod[] = ['moka', 'frenchPress', 'coldBrew'];
 

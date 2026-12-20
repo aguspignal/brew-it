@@ -1,7 +1,5 @@
 import { Button, Column, Host } from '@expo/ui';
-import { router } from 'expo-router';
 import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
-import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -11,6 +9,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { type TKey, useI18n } from '@/i18n';
 import { type DrinkKind, insertDrink } from '@/storage/drinks-repo';
 
+/** Hidden for now (see SHOW_QUICK_ADD in ./index.tsx). Logs a catalog drink at the current time. */
+
 type QuickDrink = {
   nameKey: TKey;
   kind: DrinkKind;
@@ -19,7 +19,6 @@ type QuickDrink = {
   details: Record<string, unknown>;
 };
 
-/** Temporary quick-add list so the pipeline can be tried before the real logging flow exists. */
 const QUICK_DRINKS: QuickDrink[] = [
   { nameKey: 'drinks.espressoSingle', kind: 'serving', durationMin: 5, estimate: estimateServing('espressoSingle'), details: { servingId: 'espressoSingle' } },
   { nameKey: 'drinks.espressoDouble', kind: 'serving', durationMin: 5, estimate: estimateServing('espressoDouble'), details: { servingId: 'espressoDouble' } },
@@ -37,18 +36,15 @@ async function logNow(db: SQLiteDatabase, d: QuickDrink) {
     label: null,
     details: d.details,
   });
-  router.back();
 }
 
-export function LogDrinkScreen() {
+export function QuickAdd({ onLogged }: { onLogged: () => void }) {
   const db = useSQLiteContext();
   const colors = useTheme();
   const { t } = useI18n();
-  const log = (d: QuickDrink) => logNow(db, d);
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <ThemedText type="subtitle">{t('log.title')}</ThemedText>
+    <>
       <ThemedText type="label" color="textSecondary">
         {t('log.quickAdd')}
       </ThemedText>
@@ -59,20 +55,11 @@ export function LogDrinkScreen() {
               key={d.nameKey}
               variant="outlined"
               label={`${t(d.nameKey)} · ${t('units.mg', { value: Math.round(d.estimate.mg) })}`}
-              onPress={() => log(d)}
+              onPress={() => logNow(db, d).then(onLogged)}
             />
           ))}
         </Column>
       </Host>
-      <ThemedText color="textSecondary">{t('log.placeholder')}</ThemedText>
-    </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    padding: Spacing.four,
-    gap: Spacing.three,
-  },
-});

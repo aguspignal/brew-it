@@ -43,5 +43,13 @@ export function useI18n() {
     [locale],
   );
 
-  return useMemo(() => ({ lang, locale, t, formatTime }), [lang, locale, t, formatTime]);
+  const formatDate = useCallback(
+    (ms: number) => new Date(ms).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
+    [locale],
+  );
+
+  return useMemo(
+    () => ({ lang, locale, t, formatTime, formatDate }),
+    [lang, locale, t, formatTime, formatDate],
+  );
 }

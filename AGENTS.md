@@ -52,4 +52,5 @@ Docs: https://docs.expo.dev/eas/index.md
 - Units: ml by default, US fl oz option in settings. Coffee dose always in grams.
 - Daily totals use local calendar days (midnight). A drink counts on the day it started.
 - Half-life: preset (fast 3 h / typical 5 h / slow 8 h) × smoker 0.65 × pill 1.5, stacking. A pregnancy value set by the user (1.5–15 h) replaces preset and modifiers.
+- Logging: home brew only for now. Water ml is stored and shown as a brew ratio but does not change mg (data.md §3a). Drinking time defaults to 5 min for every method; no fraction-drunk field yet (assumed 1).
 - Domain logic stays pure TypeScript with colocated `*.test.ts` files. Run `npm test`, `npm run typecheck` and `npm run lint` before finishing.

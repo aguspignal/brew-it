@@ -46,7 +46,7 @@ export default function RootLayout() {
               options={{
                 presentation: 'formSheet',
                 sheetGrabberVisible: true,
-                sheetAllowedDetents: [0.6, 1],
+                sheetAllowedDetents: [1],
               }}
             />
           </Stack>
