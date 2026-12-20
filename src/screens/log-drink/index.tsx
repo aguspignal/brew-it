@@ -1,4 +1,4 @@
-import { Button, Host, Icon, Picker, Row, Switch, Text } from '@expo/ui';
+import { Button, Host, Icon, Row, Switch, Text } from '@expo/ui';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { router } from 'expo-router';
@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MenuPicker } from '@/components/menu-picker';
 import { Stepper } from '@/components/stepper';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -24,13 +25,18 @@ import { insertDrink } from '@/storage/drinks-repo';
 import {
   FORM_LIMITS,
   type HomeBrewForm,
+  asksDrunk,
+  drunkMlOf,
   estimateForm,
+  fractionDrunkOf,
   initialHomeBrewForm,
   isFormValid,
   toDrinkRecord,
   withDate,
+  withDrunkMl,
   withMethod,
   withTime,
+  withWaterMl,
 } from './home-brew-form';
 import { QuickAdd } from './quick-add';
 
@@ -63,6 +69,7 @@ export function LogDrinkScreen() {
   const ratio = brewRatio(form.grams, form.waterMl);
   const fmt1 = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 });
   const useFloz = settings.volumeUnit === 'floz';
+  const toFloz1 = (ml: number) => Math.round(mlToFloz(ml) * 10) / 10;
   const isToday = startOfLocalDay(form.startedAt) === startOfLocalDay(now);
 
   const save = async () => {
@@ -90,15 +97,12 @@ export function LogDrinkScreen() {
             {t('log.method')}
           </ThemedText>
           <Host matchContents={{ vertical: true }} seedColor={colors.primary}>
-            <Picker
-              appearance="menu"
+            <MenuPicker
               accessibilityLabel={t('log.method')}
+              options={METHODS.map((m) => ({ label: t(`brewMethods.${m}`), value: m }))}
               selectedValue={form.method}
-              onValueChange={(m: BrewMethod) => setForm((f) => withMethod(f, m))}>
-              {METHODS.map((m) => (
-                <Picker.Item key={m} label={t(`brewMethods.${m}`)} value={m} />
-              ))}
-            </Picker>
+              onValueChange={(m) => setForm((f) => withMethod(f, m))}
+            />
           </Host>
         </View>
 
@@ -130,8 +134,8 @@ export function LogDrinkScreen() {
             <Stepper
               label={t('log.water')}
               unit={t('units.flozUnit')}
-              value={Math.round(mlToFloz(form.waterMl) * 10) / 10}
-              onChange={(v) => set('waterMl', flozToMl(v))}
+              value={toFloz1(form.waterMl)}
+              onChange={(v) => setForm((f) => withWaterMl(f, flozToMl(v)))}
               step={FORM_LIMITS.waterFloz.step}
               min={0}
               max={Math.floor(mlToFloz(FORM_LIMITS.waterMl.max))}
@@ -142,7 +146,7 @@ export function LogDrinkScreen() {
               label={t('log.water')}
               unit={t('units.mlUnit')}
               value={form.waterMl}
-              onChange={(v) => set('waterMl', v)}
+              onChange={(v) => setForm((f) => withWaterMl(f, v))}
               {...FORM_LIMITS.waterMl}
             />
           )}
@@ -152,6 +156,36 @@ export function LogDrinkScreen() {
             </ThemedText>
           ) : null}
         </View>
+
+        {asksDrunk(form) ? (
+          <View style={styles.field}>
+            {useFloz ? (
+              <Stepper
+                label={t('log.drunk')}
+                unit={t('units.flozUnit')}
+                value={toFloz1(drunkMlOf(form))}
+                onChange={(v) => setForm((f) => withDrunkMl(f, flozToMl(v)))}
+                step={FORM_LIMITS.drunkFloz.step}
+                min={FORM_LIMITS.drunkFloz.min}
+                max={toFloz1(form.waterMl)}
+                decimals={1}
+              />
+            ) : (
+              <Stepper
+                label={t('log.drunk')}
+                unit={t('units.mlUnit')}
+                value={drunkMlOf(form)}
+                onChange={(v) => setForm((f) => withDrunkMl(f, v))}
+                step={FORM_LIMITS.drunkMl.step}
+                min={FORM_LIMITS.drunkMl.min}
+                max={form.waterMl}
+              />
+            )}
+            <ThemedText type="caption" color="textSecondary">
+              {t('log.drunkShare', { percent: Math.round(fractionDrunkOf(form) * 100) })}
+            </ThemedText>
+          </View>
+        ) : null}
 
         <View style={styles.field}>
           <ThemedText type="label" color="textSecondary">

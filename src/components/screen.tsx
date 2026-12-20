@@ -7,12 +7,20 @@ import { useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
 
-/** Scrollable tab screen with a title. */
-export function Screen({ title, children }: { title?: string; children: ReactNode }) {
+/** Scrollable tab screen with a title. `gap` is the space between its children (sections). */
+export function Screen({
+  title,
+  gap = Spacing.three,
+  children,
+}: {
+  title?: string;
+  gap?: number;
+  children: ReactNode;
+}) {
   const colors = useTheme();
   return (
     <SafeAreaView edges={['top']} style={[styles.root, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { gap }]}>
         {title ? <ThemedText type="title">{title}</ThemedText> : null}
         {children}
       </ScrollView>
@@ -25,6 +33,5 @@ const styles = StyleSheet.create({
   content: {
     padding: Spacing.three,
     paddingBottom: Spacing.six + Spacing.five,
-    gap: Spacing.three,
   },
 });

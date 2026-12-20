@@ -1,13 +1,17 @@
 import { DEFAULT_BREW_DOSE, brewRatio } from '@/domain/drinks/home-brew';
 
 import {
+  asksDrunk,
   estimateForm,
+  fractionDrunkOf,
   initialHomeBrewForm,
   isFormValid,
   toDrinkRecord,
   withDate,
+  withDrunkMl,
   withMethod,
   withTime,
+  withWaterMl,
 } from './home-brew-form';
 
 const NOW = new Date(2026, 11, 20, 9, 30).getTime();
@@ -21,6 +25,7 @@ describe('home-brew form', () => {
       decaf: false,
       grams: 12,
       waterMl: 200,
+      drunkMl: null,
       startedAt: NOW,
       durationMin: 5,
     });
@@ -44,7 +49,7 @@ describe('home-brew form', () => {
     expect(withMethod(edited, 'frenchPress')).toMatchObject({ method: 'frenchPress', grams: 20, waterMl: 330 });
   });
 
-  it('estimates with species and decaf; water does not change mg', () => {
+  it('espresso: water does not change mg', () => {
     const base = initialHomeBrewForm(NOW, 'espresso');
     expect(estimateForm(base).mg).toBeCloseTo(18 * 8);
     expect(estimateForm({ ...base, species: 'robusta' }).mg).toBeCloseTo(18 * 8 * 1.6);
@@ -59,7 +64,15 @@ describe('home-brew form', () => {
       durationMin: 5,
       kind: 'homeBrew',
       source: 'default',
-      details: { method: 'pourOver', species: 'arabica', decaf: false, grams: 12, waterMl: 200 },
+      details: {
+        method: 'pourOver',
+        species: 'arabica',
+        decaf: false,
+        grams: 12,
+        waterMl: 200,
+        drunkMl: 200,
+        fractionDrunk: 1,
+      },
     });
     expect(r.estimate.mg).toBeCloseTo(12 * 9.5);
   });
@@ -84,5 +97,48 @@ describe('home-brew form', () => {
     }
     expect(brewRatio(18, 300)).toBeCloseTo(16.67, 2);
     expect(brewRatio(0, 300)).toBeNull();
+  });
+
+  describe('amount drunk (shared brews)', () => {
+    const pot = withWaterMl({ ...initialHomeBrewForm(NOW, 'frenchPress'), grams: 30 }, 500);
+
+    it('defaults to the whole brew and follows the water', () => {
+      expect(pot.drunkMl).toBeNull();
+      expect(fractionDrunkOf(pot)).toBe(1);
+      expect(estimateForm(pot).mg).toBeCloseTo(30 * 8.2);
+    });
+
+    it('scales the estimate by ml drunk ÷ brew water', () => {
+      const f = withDrunkMl(pot, 200);
+      expect(fractionDrunkOf(f)).toBeCloseTo(0.4);
+      expect(estimateForm(f).mg).toBeCloseTo(98.4);
+      expect(toDrinkRecord(f).details).toMatchObject({ waterMl: 500, drunkMl: 200, fractionDrunk: 0.4 });
+    });
+
+    it('treats all of it, or a rounded fl oz value of it, as the whole brew', () => {
+      expect(withDrunkMl(pot, 500).drunkMl).toBeNull();
+      expect(withDrunkMl(pot, 499).drunkMl).toBeNull();
+      expect(withDrunkMl(pot, 490).drunkMl).toBe(490);
+    });
+
+    it('keeps the amount when the water grows, resets it when it no longer fits', () => {
+      const f = withDrunkMl(pot, 200);
+      expect(withWaterMl(f, 600).drunkMl).toBe(200);
+      expect(withWaterMl(f, 200).drunkMl).toBeNull();
+    });
+
+    it('keeps it across cup methods and resets it for a new dose', () => {
+      const f = withDrunkMl(withWaterMl(initialHomeBrewForm(NOW), 500), 200);
+      expect(withMethod(f, 'drip').drunkMl).toBe(200);
+      expect(withMethod(f, 'espresso').drunkMl).toBeNull();
+    });
+
+    it('is not asked for the espresso family or with almost no water', () => {
+      const espresso = { ...initialHomeBrewForm(NOW, 'espresso'), drunkMl: 10 };
+      expect(asksDrunk(espresso)).toBe(false);
+      expect(fractionDrunkOf(espresso)).toBe(1);
+      expect(asksDrunk(withWaterMl(pot, 10))).toBe(false);
+      expect(toDrinkRecord(espresso).details).toMatchObject({ drunkMl: null, fractionDrunk: 1 });
+    });
   });
 });

@@ -1,6 +1,6 @@
 import { en } from './en';
 import { es } from './es';
-import { languageFromTag, translate } from './index';
+import { languageFromTag, translate, weekdayAbbreviation } from './index';
 
 const keysOf = (o: object, prefix = ''): string[] =>
   Object.entries(o).flatMap(([k, v]) =>
@@ -20,8 +20,15 @@ describe('i18n', () => {
     expect(languageFromTag(undefined)).toBe('en');
   });
 
+  it('shortens weekday names to their first three letters, capitalized', () => {
+    expect(weekdayAbbreviation('Thursday', 'en')).toBe('Thu');
+    expect(weekdayAbbreviation('miércoles', 'es')).toBe('Mié');
+    expect(weekdayAbbreviation('sábado', 'es')).toBe('Sáb');
+    expect(weekdayAbbreviation('lun.', 'es')).toBe('Lun');
+  });
+
   it('interpolates placeholders', () => {
-    expect(translate('en', 'today.todayTotal', { mg: 126, limit: 400 })).toBe('Today: 126 of 400 mg');
-    expect(translate('es', 'today.todayTotal', { mg: 126, limit: 400 })).toBe('Hoy: 126 de 400 mg');
+    expect(translate('en', 'today.todayTotal', { mg: 126, limit: 400 })).toBe('Total: 126 of 400 mg');
+    expect(translate('es', 'today.todayTotal', { mg: 126, limit: 400 })).toBe('Total: 126 de 400 mg');
   });
 });

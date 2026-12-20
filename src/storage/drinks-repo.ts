@@ -48,6 +48,7 @@ export const toIntake = (d: LoggedDrink): Intake => ({
   startMs: d.startedAt,
   durationMin: d.durationMin,
   mg: d.estimate.mg,
+  loggedMs: d.createdAt,
 });
 
 export function newId(): string {

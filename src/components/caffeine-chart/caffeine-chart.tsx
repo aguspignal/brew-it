@@ -1,10 +1,10 @@
 import { memo, useMemo, useState } from 'react';
-import { type GestureResponderEvent, type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { GestureDetector, type PanGestureEvent, usePanGesture } from 'react-native-gesture-handler';
 import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Radius, Spacing, type ThemeColors, Type } from '@/constants/theme';
+import { Spacing, type ThemeColors, Type } from '@/constants/theme';
 import type { BodySeries } from '@/domain/pharmacokinetics';
 import type { SleepSettings } from '@/domain/projection';
 import { useTheme } from '@/hooks/use-theme';
@@ -12,11 +12,19 @@ import { useI18n } from '@/i18n';
 
 import { type ChartGeometry, type Reading, chartGeometry, readingAt } from './chart-geometry';
 
-const HEIGHT = 200;
+const HEIGHT = 280;
 const LABEL_SIZE = Type.caption.fontSize;
 const MARKER_RADIUS = 4;
 /** Time labels closer than this to a plot edge are anchored to that edge so they are not cut off. */
 const EDGE_LABEL_DP = 20;
+/**
+ * Direction lock for reading the chart. A drag takes over once it moves this far sideways, which is
+ * before the screen's scroll view reacts to vertical movement (Android touch slop, about 8 dp), so
+ * a mostly horizontal drag keeps reading through any later drift.
+ */
+const DRAG_ACTIVATE_X_DP = 6;
+/** A touch that moves this far vertically before the drag takes over is a scroll, not a reading. */
+const DRAG_FAIL_Y_DP = 10;
 
 type Props = {
   curve: BodySeries;
@@ -25,13 +33,26 @@ type Props = {
   sleep: SleepSettings;
   drinkTimesMs: readonly number[];
   resetsMs: readonly number[];
+  /** Called with the time and mg under the finger while reading the chart, and null when it lifts. */
+  onReadingChange?: (reading: ChartReading | null) => void;
 };
 
+export type ChartReading = { ms: number; mg: number };
+
 /**
- * Caffeine in the body from 6 h ago to 18 h ahead: the logged curve, the projection,
- * the sleep threshold, bedtime and drinks. Drag along it to read the time and mg.
+ * Caffeine in the body from 6 h ago to 18 h ahead: the logged curve, the projection (dashed),
+ * the sleep threshold, bedtime and drinks. Drag along it to read the time and mg; the chart draws
+ * the cursor and reports the reading through `onReadingChange` for the screen to show.
  */
-export function CaffeineChart({ curve, nowMs, thresholdMg, sleep, drinkTimesMs, resetsMs }: Props) {
+export function CaffeineChart({
+  curve,
+  nowMs,
+  thresholdMg,
+  sleep,
+  drinkTimesMs,
+  resetsMs,
+  onReadingChange,
+}: Props) {
   const colors = useTheme();
   const { t, formatTime } = useI18n();
   const [width, setWidth] = useState(0);
@@ -52,8 +73,30 @@ export function CaffeineChart({ curve, nowMs, thresholdMg, sleep, drinkTimesMs, 
   );
 
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
-  const onTouch = (e: GestureResponderEvent) => setTouchX(e.nativeEvent.locationX);
-  const onRelease = () => setTouchX(null);
+
+  // The reading goes to the parent from the gesture event itself, in the same batch as touchX. Doing
+  // it from an effect would schedule a parent update during every commit while dragging, which React
+  // counts as nested updates and stops after about 50 moves ("Maximum update depth exceeded").
+  const showReadingAt = (x: number | null) => {
+    setTouchX(x);
+    if (!onReadingChange) return;
+    const r = geometry && x != null ? readingAt(x, geometry, curve) : null;
+    onReadingChange(r ? { ms: r.ms, mg: r.mg } : null);
+  };
+  const onTouch = (e: PanGestureEvent) => showReadingAt(e.x);
+
+  // Callbacks run on the JS thread (runOnJS) because they set React state. onBegin shows the
+  // reading as soon as the finger is down, so a tap or a hold reads too; onFinalize clears it when
+  // the finger lifts or the scroll view takes the touch.
+  const drag = usePanGesture({
+    runOnJS: true,
+    activeOffsetX: [-DRAG_ACTIVATE_X_DP, DRAG_ACTIVATE_X_DP],
+    failOffsetY: [-DRAG_FAIL_Y_DP, DRAG_FAIL_Y_DP],
+    onBegin: onTouch,
+    onActivate: onTouch,
+    onUpdate: onTouch,
+    onFinalize: () => showReadingAt(null),
+  });
 
   const a11yLabel = geometry
     ? t('chart.a11y', {
@@ -66,51 +109,38 @@ export function CaffeineChart({ curve, nowMs, thresholdMg, sleep, drinkTimesMs, 
     : t('chart.title');
 
   return (
-    <ThemedView background="surface" style={styles.card}>
-      <View style={styles.header}>
-        <ThemedText type="label" color="textSecondary">
-          {t('chart.title')}
-        </ThemedText>
-        <ThemedText type="label" color={reading ? 'text' : 'textSecondary'}>
-          {reading
-            ? t('chart.reading', { time: formatTime(reading.ms), mg: Math.round(reading.mg) })
-            : t('chart.dragHint')}
-        </ThemedText>
-      </View>
+    <View style={styles.root}>
+      {/* Direction-locked drag: a mostly horizontal drag owns the touch until the finger lifts, even
+          if it drifts vertically; a mostly vertical swipe scrolls the screen and clears the reading.
+          The layers ignore touches so x is always relative to this view. */}
+      <GestureDetector gesture={drag}>
+        <View
+          style={styles.chart}
+          onLayout={onLayout}
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={a11yLabel}>
+          {geometry ? (
+            <View style={styles.layer}>
+              <ChartLayers
+                g={geometry}
+                colors={colors}
+                timeLabels={timeLabels}
+                nowLabel={t('chart.now')}
+                thresholdLabel={t('units.mg', { value: thresholdMg })}
+              />
+            </View>
+          ) : null}
+          {geometry && reading ? (
+            <View style={styles.layer}>
+              <Cursor g={geometry} reading={reading} colors={colors} />
+            </View>
+          ) : null}
+        </View>
+      </GestureDetector>
 
-      {/* Children ignore touches so locationX is always relative to this view. A vertical swipe
-          still scrolls the screen: the scroll view takes over and the reading is cleared. */}
-      <View
-        style={styles.chart}
-        onLayout={onLayout}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={a11yLabel}
-        onStartShouldSetResponder={() => true}
-        onResponderGrant={onTouch}
-        onResponderMove={onTouch}
-        onResponderRelease={onRelease}
-        onResponderTerminate={onRelease}>
-        {geometry ? (
-          <View style={styles.layer}>
-            <ChartLayers
-              g={geometry}
-              colors={colors}
-              timeLabels={timeLabels}
-              nowLabel={t('chart.now')}
-              thresholdLabel={t('units.mg', { value: thresholdMg })}
-            />
-          </View>
-        ) : null}
-        {geometry && reading ? (
-          <View style={styles.layer}>
-            <Cursor g={geometry} reading={reading} colors={colors} />
-          </View>
-        ) : null}
-      </View>
-
-      <Legend colors={colors} showResets={(geometry?.resetXs.length ?? 0) > 0} />
-    </ThemedView>
+      <Legend colors={colors} />
+    </View>
   );
 }
 
@@ -218,25 +248,14 @@ const ChartLayers = memo(function ChartLayers({ g, colors, timeLabels, nowLabel,
         {nowLabel}
       </SvgText>
 
-      {g.drinkXs.map((x, i) => (
+      {g.drinks.map((d, i) => (
         <Circle
           key={`d${i}`}
-          cx={x}
-          cy={bottom}
+          cx={d.x}
+          cy={d.y}
           r={MARKER_RADIUS}
           fill={colors.accent}
-          stroke={colors.surface}
-          strokeWidth={1.5}
-        />
-      ))}
-      {g.resetXs.map((x, i) => (
-        <Circle
-          key={`r${i}`}
-          cx={x}
-          cy={bottom}
-          r={MARKER_RADIUS}
-          fill={colors.surface}
-          stroke={colors.textSecondary}
+          stroke={colors.background}
           strokeWidth={1.5}
         />
       ))}
@@ -255,27 +274,17 @@ function Cursor({ g, reading, colors }: { g: ChartGeometry; reading: Reading; co
         stroke={colors.text}
         strokeWidth={1}
       />
-      <Circle cx={reading.x} cy={reading.y} r={5} fill={colors.primary} stroke={colors.surface} strokeWidth={2} />
+      <Circle cx={reading.x} cy={reading.y} r={5} fill={colors.primary} stroke={colors.background} strokeWidth={2} />
     </Svg>
   );
 }
 
 const SWATCH = { width: 16, height: 10 } as const;
 
-function Legend({ colors, showResets }: { colors: ThemeColors; showResets: boolean }) {
+function Legend({ colors }: { colors: ThemeColors }) {
   const { t } = useI18n();
   const midY = SWATCH.height / 2;
-  const dot = (fill: string, stroke: string) => (
-    <Circle cx={SWATCH.width / 2} cy={midY} r={MARKER_RADIUS} fill={fill} stroke={stroke} strokeWidth={1.5} />
-  );
   const items = [
-    {
-      key: 'projected',
-      label: t('chart.legendProjected'),
-      swatch: (
-        <Line x1={0} x2={SWATCH.width} y1={midY} y2={midY} stroke={colors.primary} strokeWidth={2} strokeDasharray="5 4" />
-      ),
-    },
     {
       key: 'threshold',
       label: t('chart.legendThreshold'),
@@ -288,10 +297,20 @@ function Legend({ colors, showResets }: { colors: ThemeColors; showResets: boole
       label: t('chart.legendBedtime'),
       swatch: <Rect x={0} y={0} width={SWATCH.width} height={SWATCH.height} fill={colors.surfaceHigh} />,
     },
-    { key: 'drink', label: t('chart.legendDrink'), swatch: dot(colors.accent, colors.surface) },
-    ...(showResets
-      ? [{ key: 'reset', label: t('chart.legendReset'), swatch: dot(colors.surface, colors.textSecondary) }]
-      : []),
+    {
+      key: 'drink',
+      label: t('chart.legendDrink'),
+      swatch: (
+        <Circle
+          cx={SWATCH.width / 2}
+          cy={midY}
+          r={MARKER_RADIUS}
+          fill={colors.accent}
+          stroke={colors.background}
+          strokeWidth={1.5}
+        />
+      ),
+    },
   ];
 
   return (
@@ -311,17 +330,7 @@ function Legend({ colors, showResets }: { colors: ThemeColors; showResets: boole
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    gap: Spacing.two,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    gap: Spacing.two,
-  },
+  root: { gap: Spacing.two },
   chart: { height: HEIGHT },
   layer: { ...StyleSheet.absoluteFill, pointerEvents: 'none' },
   legend: {

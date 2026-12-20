@@ -125,6 +125,7 @@ export type ChartInput = {
   thresholdMg: number;
   sleep: SleepSettings;
   drinkTimesMs: readonly number[];
+  /** Level resets: not marked, but sampled so the curve drops to 0 where each one happens. */
   resetsMs: readonly number[];
 };
 
@@ -144,8 +145,8 @@ export type ChartGeometry = {
   nowX: number;
   thresholdY: number;
   bedtimes: { x1: number; x2: number }[];
-  drinkXs: number[];
-  resetXs: number[];
+  /** Drink markers, on the curve where each drink starts. */
+  drinks: { x: number; y: number }[];
 };
 
 const inRange = (ms: number, r: TimeRange) => ms >= r.startMs && ms <= r.endMs;
@@ -185,8 +186,9 @@ export function chartGeometry(input: ChartInput, size: { width: number; height: 
       x1: scales.x(Math.max(b.startMs, range.startMs)),
       x2: scales.x(Math.min(b.endMs, range.endMs)),
     })),
-    drinkXs: input.drinkTimesMs.filter((ms) => inRange(ms, range)).map(scales.x),
-    resetXs: input.resetsMs.filter((ms) => inRange(ms, range)).map(scales.x),
+    drinks: input.drinkTimesMs
+      .filter((ms) => inRange(ms, range))
+      .map((ms) => ({ x: scales.x(ms), y: scales.y(mgAt(curve, ms)) })),
   };
 }
 

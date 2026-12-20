@@ -48,10 +48,11 @@ Docs: https://docs.expo.dev/eas/index.md
 - UI: `@expo/ui` (Jetpack Compose) for controls, React Native StyleSheet with tokens from `src/constants/theme.ts` for layout. No hardcoded colors in screens.
 - Theme: fixed coffee palette, light and dark, follows the system setting.
 - Navigation: bottom tabs Today / History / Settings; adding a drink opens the `log-drink` form sheet.
-- Chart: drawn with `react-native-svg`. Today shows −6 h to +18 h of the model's ±24 h curve (logged part solid, projection dashed), with the sleep threshold, bedtime band, now line and drink/reset markers. Drag along it to read time and mg.
+- Chart: drawn with `react-native-svg`. Today shows −6 h to +18 h of the model's ±24 h curve (logged part solid, projection dashed), with the sleep threshold, bedtime band, now line and drink markers. Drag along it to read time and mg.
 - i18n: English + Spanish (`src/i18n/`). Every user-visible string goes in both `en.ts` and `es.ts`; a test checks the keys match.
 - Units: ml by default, US fl oz option in settings. Coffee dose always in grams.
 - Daily totals use local calendar days (midnight). A drink counts on the day it started.
+- Level reset: clears only drinks logged before it (`created_at` < reset time); a drink logged later counts even if it started earlier. Resets are not marked on the chart.
 - Half-life: preset (fast 3 h / typical 5 h / slow 8 h) × smoker 0.65 × pill 1.5, stacking. A pregnancy value set by the user (1.5–15 h) replaces preset and modifiers.
-- Logging: home brew only for now. Water ml is stored and shown as a brew ratio but does not change mg (data.md §3a). Drinking time defaults to 5 min for every method; no fraction-drunk field yet (assumed 1).
+- Logging: home brew only for now. Water ml is shown as a brew ratio and does not change caffeine per gram (data.md §3a). For every method except the espresso family the form asks how much was drunk (ml, prefilled with the whole brew); fraction drunk = ml drunk ÷ water, plain ratio. Drinking time defaults to 5 min for every method.
 - Domain logic stays pure TypeScript with colocated `*.test.ts` files. Run `npm test`, `npm run typecheck` and `npm run lint` before finishing.

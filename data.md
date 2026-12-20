@@ -23,7 +23,7 @@ Simulate in 1-min steps. Report the bedtime value at the start of the bedtime ra
 
 ### Level reset
 
-The user can reset the caffeine level (Settings). At the reset time, Gut and Body are set to 0; drinks swallowed after it count as usual. Drinks before it stay in the log and still count in daily totals.
+The user can reset the caffeine level (Settings). At the reset time, Gut and Body are set to 0 for the drinks already logged; drinks swallowed after it count as usual. A drink logged after the reset counts as usual even if it started before it (the user logged it late, so the reset was not meant to clear it). Drinks before it stay in the log and still count in daily totals.
 
 ### Defaults
 
@@ -55,7 +55,7 @@ Priority: a value the brand publishes > a custom drink the user saved > these de
     mg = grams_of_coffee * yield[method] * species_factor * decaf_factor * fraction_drunk
 
 - `grams_of_coffee` = dry ground coffee.
-- `fraction_drunk` = 1 by default. Ask for it for shared brews (moka pot, French press jug, cold brew batch).
+- `fraction_drunk` = 1 by default. Ask for it for every method except espresso, lungo and ristretto (any of them can be a shared brew): ml drunk ÷ brew water, a plain ratio that ignores the water the grounds keep.
 
 | Method                | Default | Data                                                                                  |
 | --------------------- | ------- | ------------------------------------------------------------------------------------- |

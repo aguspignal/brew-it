@@ -30,6 +30,12 @@ export function translate(lang: Language, key: TKey, params?: TParams): string {
   );
 }
 
+/** First three letters of a weekday name, capitalized: "miércoles" → "Mié", "Thursday" → "Thu". */
+export function weekdayAbbreviation(weekday: string, locale?: string): string {
+  const three = [...weekday.replace(/[^\p{L}]/gu, '')].slice(0, 3).join('');
+  return three.charAt(0).toLocaleUpperCase(locale) + three.slice(1);
+}
+
 export function useI18n() {
   const [primary] = useLocales();
   const lang = languageFromTag(primary?.languageCode);
@@ -48,8 +54,14 @@ export function useI18n() {
     [locale],
   );
 
+  /** Weekday as its first three letters, e.g. "Mon" or "Mié" (bar chart labels). */
+  const formatWeekday = useCallback(
+    (ms: number) => weekdayAbbreviation(new Date(ms).toLocaleDateString(locale, { weekday: 'long' }), locale),
+    [locale],
+  );
+
   return useMemo(
-    () => ({ lang, locale, t, formatTime, formatDate }),
-    [lang, locale, t, formatTime, formatDate],
+    () => ({ lang, locale, t, formatTime, formatDate, formatWeekday }),
+    [lang, locale, t, formatTime, formatDate, formatWeekday],
   );
 }

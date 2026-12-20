@@ -123,6 +123,27 @@ describe('simulateBody with level resets', () => {
     expect(bodyAt(series, at(4))).toBe(0);
   });
 
+  it('does not clear a drink logged after the reset, even if it started before it', () => {
+    // Reset at 2 h, then a coffee from T0 logged at 3 h: it counts as if there was no reset.
+    const loggedLate: Intake = { ...coffee, loggedMs: at(3) };
+    const withReset = simulateBody([loggedLate], p, T0, at(6), [at(2)]);
+    const without = simulateBody([coffee], p, T0, at(6));
+    expect(Array.from(withReset.bodyMg)).toEqual(Array.from(without.bodyMg));
+  });
+
+  it('clears only the drinks logged before each reset', () => {
+    const early: Intake = { ...coffee, loggedMs: T0 };
+    const late: Intake = { startMs: at(1), durationMin: 10, mg: 80, loggedMs: at(3) };
+    const both = simulateBody([early, late], p, T0, at(8), [at(2)]);
+    const onlyLate = simulateBody([late], p, T0, at(8));
+    expect(bodyAt(both, at(1, 59))!).toBeGreaterThan(bodyAt(onlyLate, at(1, 59))!);
+    for (const h of [2, 4, 8]) {
+      expect(bodyAt(both, at(h))!).toBeCloseTo(bodyAt(onlyLate, at(h))!, 9);
+    }
+    // A second reset after the late drink was logged clears it too.
+    expect(bodyAt(simulateBody([early, late], p, T0, at(8), [at(2), at(4)]), at(4))).toBe(0);
+  });
+
   it('ignores a reset before any drink', () => {
     const withReset = simulateBody([coffee], p, T0, at(6), [T0 - HOUR_MS]);
     const without = simulateBody([coffee], p, T0, at(6));

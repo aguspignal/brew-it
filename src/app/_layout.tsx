@@ -3,7 +3,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
-import { useColorScheme } from 'react-native';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Colors } from '@/constants/theme';
 import { SettingsProvider } from '@/hooks/use-settings';
@@ -32,26 +33,32 @@ export default function RootLayout() {
   }, [scheme]);
 
   return (
-    <SQLiteProvider
-      databaseName={DATABASE_NAME}
-      onInit={migrateDbIfNeeded}
-      options={{ enableChangeListener: true }}>
-      <SettingsProvider onReady={hideSplash}>
-        <ThemeProvider value={navTheme}>
-          <StatusBar style="auto" />
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen
-              name="log-drink"
-              options={{
-                presentation: 'formSheet',
-                sheetGrabberVisible: true,
-                sheetAllowedDetents: [1],
-              }}
-            />
-          </Stack>
-        </ThemeProvider>
-      </SettingsProvider>
-    </SQLiteProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SQLiteProvider
+        databaseName={DATABASE_NAME}
+        onInit={migrateDbIfNeeded}
+        options={{ enableChangeListener: true }}>
+        <SettingsProvider onReady={hideSplash}>
+          <ThemeProvider value={navTheme}>
+            <StatusBar style="auto" />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen
+                name="log-drink"
+                options={{
+                  presentation: 'formSheet',
+                  sheetGrabberVisible: true,
+                  sheetAllowedDetents: [1]
+                }}
+              />
+            </Stack>
+          </ThemeProvider>
+        </SettingsProvider>
+      </SQLiteProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

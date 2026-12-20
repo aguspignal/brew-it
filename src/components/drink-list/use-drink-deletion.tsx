@@ -10,7 +10,7 @@ import { useI18n } from '@/i18n';
 import { deleteDrink, type LoggedDrink, restoreDrink } from '@/storage/drinks-repo';
 
 /**
- * Deletes a drink at once and offers Undo in a snackbar.
+ * Deletes a drink at once and offers Undo in a snackbar, with a close (X) button to dismiss it.
  * Render `snackbar` once at the bottom of the screen; `bottom` lifts it above a FAB.
  */
 export function useDrinkDeletion(bottom: number) {
@@ -31,6 +31,7 @@ export function useDrinkDeletion(bottom: number) {
       const result = await host.current?.showSnackbar({
         message: t('drinkList.deleted'),
         actionLabel: t('drinkList.undo'),
+        withDismissAction: true,
         duration: 'long',
       });
       if (result !== 'actionPerformed') return;

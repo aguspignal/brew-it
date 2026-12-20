@@ -9,8 +9,9 @@
  * Stepped in 1-minute steps using the exact solution of the linear system for a
  * constant input over each step, so the step size adds no numerical error.
  *
- * A level reset (data.md §2 Level reset) empties gut and body at its minute; whatever is
- * swallowed from then on counts again.
+ * A level reset (data.md §2 Level reset) empties gut and body at its minute for the drinks
+ * logged before it; whatever is swallowed from then on counts again, and so does every drink
+ * logged after the reset, whenever it started.
  */
 
 export const MINUTE_MS = 60_000;
@@ -32,6 +33,11 @@ export type Intake = {
   durationMin: number;
   /** Caffeine in the drink, mg. */
   mg: number;
+  /**
+   * When the drink was logged, epoch ms. A level reset applies only to drinks logged before it.
+   * Omitted: the drink counts as logged before every reset.
+   */
+  loggedMs?: number;
 };
 
 export type PkParams = {
@@ -69,7 +75,8 @@ function bolusAmountIn(intake: Intake, a: number, b: number, absorbedFraction: n
 /**
  * Simulates caffeine in the body from `fromMs` to `toMs` (inclusive), one sample per minute.
  * Intakes before `fromMs` are simulated too, so their leftovers are included.
- * At each time in `resetsMs` the level drops to 0 (the sample at that minute is 0).
+ * At each time in `resetsMs` the drinks logged before it drop to 0; drinks logged after it
+ * are not affected (so the sample at a reset minute is 0 only if every drink was logged before it).
  */
 export function simulateBody(
   intakes: readonly Intake[],
@@ -87,33 +94,72 @@ export function simulateBody(
   const outStart = floorToMinute(fromMs);
   const outEnd = floorToMinute(toMs);
   const sampleCount = Math.max(0, Math.round((outEnd - outStart) / MINUTE_MS)) + 1;
+  const bodyMg = new Float64Array(sampleCount);
 
+  // The model is linear, so drinks can be simulated in groups and added up. Each group holds the
+  // drinks that the same resets apply to: those made after the drinks were logged.
+  const resets = [...resetsMs].sort((a, b) => a - b);
+  const groups = new Map<number, Intake[]>();
+  for (const intake of intakes) {
+    const { loggedMs } = intake;
+    const firstReset = loggedMs === undefined ? 0 : resets.filter((r) => r <= loggedMs).length;
+    const group = groups.get(firstReset);
+    if (group) group.push(intake);
+    else groups.set(firstReset, [intake]);
+  }
+  const step = stepConstants(ka, ke);
+  for (const [firstReset, group] of groups) {
+    addGroup(bodyMg, group, resets.slice(firstReset), {
+      outStart,
+      outEnd,
+      fraction,
+      halfLifeHours: params.halfLifeHours,
+      step,
+    });
+  }
+
+  return { startMs: outStart, stepMs: MINUTE_MS, bodyMg };
+}
+
+type StepConstants = { eA: number; eE: number; gutToBody: number; inputToBody: number; inputToGut: number };
+
+/** Per-step constants for 1-minute steps (dt in hours). */
+function stepConstants(ka: number, ke: number): StepConstants {
+  const dt = 1 / 60;
+  const eA = Math.exp(-ka * dt);
+  const eE = Math.exp(-ke * dt);
+  return {
+    eA,
+    eE,
+    gutToBody: (ka / (ka - ke)) * (eE - eA),
+    // Body gained over one step from a constant input of 1 mg/h starting with an empty gut.
+    inputToBody: (1 - eE) / ke + (eA - eE) / (ka - ke),
+    inputToGut: (1 - eA) / ka,
+  };
+}
+
+/** Simulates `intakes` with every reset in `resetsMs` applied, adding the result to `bodyMg`. */
+function addGroup(
+  bodyMg: Float64Array,
+  intakes: readonly Intake[],
+  resetsMs: readonly number[],
+  ctx: { outStart: number; outEnd: number; fraction: number; halfLifeHours: number; step: StepConstants },
+): void {
+  const { outStart, outEnd, fraction, step } = ctx;
   const resetMinutes = new Set(resetsMs.map(floorToMinute));
   // Nothing swallowed before the last reset at or before the window is left inside it.
   const lastResetBeforeWindow = Math.max(-Infinity, ...[...resetMinutes].filter((r) => r <= outStart));
   const ignoreBefore = Math.max(
-    outStart - PK_DEFAULTS.ignoreAfterHalfLives * params.halfLifeHours * HOUR_MS,
+    outStart - PK_DEFAULTS.ignoreAfterHalfLives * ctx.halfLifeHours * HOUR_MS,
     lastResetBeforeWindow,
   );
   const relevant = intakes.filter(
     (i) => i.mg > 0 && i.startMs + i.durationMin * MINUTE_MS >= ignoreBefore && i.startMs <= outEnd,
   );
+  if (relevant.length === 0) return;
 
-  const simStart = Math.min(
-    outStart,
-    ...relevant.map((i) => floorToMinute(i.startMs)),
-  );
-
-  // Per-step constants (dt in hours).
+  const simStart = Math.min(outStart, ...relevant.map((i) => floorToMinute(i.startMs)));
   const dt = 1 / 60;
-  const eA = Math.exp(-ka * dt);
-  const eE = Math.exp(-ke * dt);
-  const gutToBody = (ka / (ka - ke)) * (eE - eA);
-  // Body gained over one step from a constant input of 1 mg/h starting with an empty gut.
-  const inputToBody = (1 - eE) / ke + (eA - eE) / (ka - ke);
-  const inputToGut = (1 - eA) / ka;
-
-  const bodyMg = new Float64Array(sampleCount);
   let gut = 0;
   let body = 0;
   for (let t = simStart; t <= outEnd; t += MINUTE_MS) {
@@ -121,7 +167,7 @@ export function simulateBody(
       gut = 0;
       body = 0;
     }
-    if (t >= outStart) bodyMg[(t - outStart) / MINUTE_MS] = body;
+    if (t >= outStart) bodyMg[(t - outStart) / MINUTE_MS] += body;
     if (t === outEnd) break;
 
     let infused = 0;
@@ -131,12 +177,10 @@ export function simulateBody(
     }
     const rate = infused / dt; // mg/h, constant over this step
 
-    const nextGut = gut * eA + rate * inputToGut;
-    body = body * eE + gut * gutToBody + rate * inputToBody;
+    const nextGut = gut * step.eA + rate * step.inputToGut;
+    body = body * step.eE + gut * step.gutToBody + rate * step.inputToBody;
     gut = nextGut;
   }
-
-  return { startMs: outStart, stepMs: MINUTE_MS, bodyMg };
 }
 
 /** Caffeine in body at `ms` (nearest earlier minute), or undefined if outside the series. */

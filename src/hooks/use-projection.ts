@@ -26,9 +26,7 @@ export function useProjection() {
       today: dailyStatus(dailyTotalMg(intakes, now), settings.limits),
       /** Drinks that started today, newest first. */
       todayDrinks: drinks.filter((d) => startOfLocalDay(d.startedAt) === todayStart).reverse(),
-      /** Latest level reset that is not in the future, or null. */
-      lastResetMs: resets.findLast((r) => r <= now) ?? null,
-      /** Start times of the loaded drinks and the level resets, for the chart's markers. */
+      /** Start times of the loaded drinks (chart markers) and the level resets (where the curve drops). */
       drinkTimesMs: drinks.map((d) => d.startedAt),
       resetsMs: resets,
     };

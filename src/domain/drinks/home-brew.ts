@@ -40,6 +40,8 @@ export const DEFAULT_DRINK_DURATION_MIN = 5;
 
 export type BeanSpecies = 'arabica' | 'robusta';
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
 export const robustaShareOf = (species: BeanSpecies) => (species === 'robusta' ? 1 : 0);
 
 /** Brew ratio as ml of water per gram of coffee (e.g. 16.7 for 18 g / 300 ml); null if grams is 0. */
@@ -47,8 +49,26 @@ export function brewRatio(grams: number, waterMl: number): number | null {
   return grams > 0 ? waterMl / grams : null;
 }
 
-/** Methods that often make a batch to share: ask how much of it was drunk. */
-export const SHARED_BREW_METHODS: readonly BrewMethod[] = ['moka', 'frenchPress', 'coldBrew'];
+/**
+ * Methods whose brew can be shared, so logging asks how much of it was drunk:
+ * every method except the espresso family, which is a single serving (app decision).
+ */
+export const SHARED_BREW_METHODS: readonly BrewMethod[] = [
+  'pourOver',
+  'drip',
+  'aeropress',
+  'frenchPress',
+  'coldBrew',
+  'moka',
+];
+
+/**
+ * fraction_drunk from volumes: ml drunk ÷ brew water, clamped to 0–1; 1 when there is no water.
+ * A plain ratio: the water the wet grounds keep is ignored (app decision).
+ */
+export function fractionFromVolumes(drunkMl: number, brewMl: number): number {
+  return brewMl > 0 ? clamp01(drunkMl / brewMl) : 1;
+}
 
 export const ROBUSTA_FACTOR = 1.6;
 export const DECAF_FACTOR = 0.03;
@@ -69,8 +89,6 @@ export type HomeBrewInput = {
   /** 0–1, for shared brews. Defaults to 1. */
   fractionDrunk?: number;
 };
-
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /** 1 + 0.6 × robusta_share (1.0 for arabica, 1.6 for robusta). */
 export function speciesFactor(robustaShare: number): number {

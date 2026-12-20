@@ -120,11 +120,11 @@ describe('chartGeometry', () => {
     expect(g.future.line.startsWith(`M${nowX},`)).toBe(true);
   });
 
-  it('places the threshold, bedtime and markers in the window', () => {
+  it('places the threshold, bedtime and drink markers in the window', () => {
     expect(g.thresholdY).toBeCloseTo(g.scales.y(60));
     expect(g.bedtimes).toEqual([{ x1: g.scales.x(at(15, 23)), x2: g.scales.x(at(16, 0)) }]);
-    expect(g.drinkXs).toEqual([g.scales.x(at(15, 9))]);
-    expect(g.resetXs).toEqual([g.scales.x(at(15, 12))]);
+    // On the curve (80 mg here), not on the time axis.
+    expect(g.drinks).toEqual([{ x: g.scales.x(at(15, 9)), y: g.scales.y(80) }]);
   });
 
   it('reads the curve at a touch, snapped to the minute and kept in the window', () => {
