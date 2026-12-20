@@ -19,7 +19,12 @@ describe('summarizeDrink', () => {
   it('names a home brew by its method, with grams and decaf', () => {
     expect(
       summarizeDrink(drink({ details: { method: 'aeropress', species: 'arabica', decaf: true, grams: 15, waterMl: 200 } })),
-    ).toEqual({ name: { key: 'brewMethods.aeropress' }, decaf: true, grams: 15 });
+    ).toEqual({ name: { key: 'brewMethods.aeropress' }, decaf: true, grams: 15, method: 'aeropress' });
+  });
+
+  it('gives no method to drinks not logged by brewing method', () => {
+    expect(summarizeDrink(drink({ kind: 'serving', details: { servingId: 'espressoDouble' } })).method).toBeNull();
+    expect(summarizeDrink(drink({ kind: 'custom', label: 'Office coffee' })).method).toBeNull();
   });
 
   it('names catalog drinks by their id', () => {
@@ -37,7 +42,7 @@ describe('summarizeDrink', () => {
 
   it('falls back to a generic name for unknown details', () => {
     const s = summarizeDrink(drink({ details: { method: 'percolator', grams: '12' } }));
-    expect(s).toEqual({ name: { key: 'drinkList.coffee' }, decaf: false, grams: null });
+    expect(s).toEqual({ name: { key: 'drinkList.coffee' }, decaf: false, grams: null, method: null });
     expect(summarizeDrink(drink({ kind: 'serving', details: { servingId: 'toString' } })).name).toEqual({
       key: 'drinkList.coffee',
     });

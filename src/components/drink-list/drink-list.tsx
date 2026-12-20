@@ -3,6 +3,7 @@ import { Host } from '@expo/ui';
 import { Icon, IconButton } from '@expo/ui/jetpack-compose';
 import { StyleSheet, View } from 'react-native';
 
+import { drinkIconFor } from '@/components/brew-method-icons';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
@@ -13,13 +14,14 @@ import type { LoggedDrink } from '@/storage/drinks-repo';
 import { summarizeDrink } from './drink-summary';
 
 const DELETE_ICON = require('@/assets/icons/delete.xml');
+const DRINK_ICON_SIZE = 24;
 
 type Props = {
   drinks: readonly LoggedDrink[];
   onDelete: (drink: LoggedDrink) => void;
 };
 
-/** A card with one row per drink: name, time and dose, caffeine, and a delete button. */
+/** A card with one row per drink: method icon, name, time and dose, caffeine, and a delete button. */
 export function DrinkList({ drinks, onDelete }: Props) {
   return (
     <ThemedView background="surface" style={styles.card}>
@@ -49,6 +51,9 @@ function DrinkRow({ drink, first, onDelete }: { drink: LoggedDrink; first: boole
         styles.row,
         !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.outline },
       ]}>
+      <Host matchContents style={styles.icon}>
+        <Icon source={drinkIconFor(summary.method)} size={DRINK_ICON_SIZE} tint={colors.primary} />
+      </Host>
       <View style={styles.text}>
         <ThemedText numberOfLines={1}>{title}</ThemedText>
         <ThemedText type="caption" color="textSecondary">
@@ -82,5 +87,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     paddingVertical: Spacing.two,
   },
+  // With the row gap, Material's 16 dp between a leading icon and its text.
+  icon: { marginRight: Spacing.two },
   text: { flex: 1, gap: Spacing.half },
 });
