@@ -22,7 +22,7 @@ export function useProjection() {
     const todayStart = startOfLocalDay(now);
     return {
       now,
-      projection: project(intakes, settings.halfLife, settings.sleep, now, resets),
+      projection: project(intakes, settings.halfLifeHours, settings.sleep, now, resets),
       today: dailyStatus(dailyTotalMg(intakes, now), settings.limits),
       /** Drinks that started today, newest first. */
       todayDrinks: drinks.filter((d) => startOfLocalDay(d.startedAt) === todayStart).reverse(),

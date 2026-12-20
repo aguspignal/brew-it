@@ -47,12 +47,14 @@ Docs: https://docs.expo.dev/eas/index.md
 - Storage: on-device SQLite only (`src/storage/`). No accounts, no backend. Schema changes: append a migration to `MIGRATIONS` in `src/storage/database.ts`; never edit a shipped one.
 - UI: `@expo/ui` (Jetpack Compose) for controls, React Native StyleSheet with tokens from `src/constants/theme.ts` for layout. No hardcoded colors in screens.
 - Theme: fixed coffee palette, light and dark, follows the system setting.
-- Navigation: bottom tabs Today / History / Settings; adding a drink opens the `log-drink` form sheet.
+- Navigation: bottom tabs Today / History / Settings; adding a drink opens the `log-drink` form sheet. Settings has a Preferences row that opens the `preferences` screen full screen over the tabs, with a native header (half-life, sleep, units and format, language).
 - Chart: drawn with `react-native-svg`. Today shows −6 h to +18 h of the model's ±24 h curve (logged part solid, projection dashed), with the sleep threshold, bedtime band, now line and drink markers. Drag along it to read time and mg.
-- i18n: English + Spanish (`src/i18n/`). Every user-visible string goes in both `en.ts` and `es.ts`; a test checks the keys match.
+- i18n: English + Spanish (`src/i18n/`). Every user-visible string goes in both `en.ts` and `es.ts`; a test checks the keys match. Language setting: phone (default) / English / Español.
+- Time format: phone (default) / 24 h / 12 h, for every time shown and the time pickers. Date format: phone (default) / day first / month first, always weekday + day + short month ("Sun, 20 Dec"). Format through `useI18n().formatTime` / `formatDate`, never `toLocale*String` in screens.
 - Units: ml by default, US fl oz option in settings. Coffee dose always in grams.
 - Daily totals use local calendar days (midnight). A drink counts on the day it started.
 - Level reset: clears only drinks logged before it (`created_at` < reset time); a drink logged later counts even if it started earlier. Resets are not marked on the chart.
-- Half-life: preset (fast 3 h / typical 5 h / slow 8 h) × smoker 0.65 × pill 1.5, stacking. A pregnancy value set by the user (1.5–15 h) replaces preset and modifiers.
+- Half-life: one value in hours set by the user (default 5 h, 1.5–9.5 h, 0.5 h steps). No smoker, pill, pregnancy or other modifiers.
+- Sleep: bedtime range (default 23:00–00:00) and sleep threshold (default 60 mg, 5–200 mg) are set in Settings.
 - Logging: home brew only for now. Water ml is shown as a brew ratio and does not change caffeine per gram (data.md §3a). For every method except the espresso family the form asks how much was drunk (ml, prefilled with the whole brew); fraction drunk = ml drunk ÷ water, plain ratio. Drinking time defaults to 5 min for every method.
 - Domain logic stays pure TypeScript with colocated `*.test.ts` files. Run `npm test`, `npm run typecheck` and `npm run lint` before finishing.

@@ -1,28 +1,19 @@
-import { effectiveHalfLifeHours, type HalfLifeProfile } from './half-life';
+import { HALF_LIFE_DEFAULT_HOURS, clampHalfLifeHours } from './half-life';
 
-const base: HalfLifeProfile = {
-  preset: 'typical',
-  smoker: false,
-  birthControlPill: false,
-  pregnancyHalfLifeHours: null,
-};
-
-describe('effectiveHalfLifeHours', () => {
-  it('uses the presets', () => {
-    expect(effectiveHalfLifeHours({ ...base, preset: 'fast' })).toBe(3);
-    expect(effectiveHalfLifeHours(base)).toBe(5);
-    expect(effectiveHalfLifeHours({ ...base, preset: 'slow' })).toBe(8);
+describe('clampHalfLifeHours', () => {
+  it('defaults to 5 h', () => {
+    expect(HALF_LIFE_DEFAULT_HOURS).toBe(5);
   });
 
-  it('applies smoker and pill modifiers, stacking', () => {
-    expect(effectiveHalfLifeHours({ ...base, smoker: true })).toBeCloseTo(3.25);
-    expect(effectiveHalfLifeHours({ ...base, birthControlPill: true })).toBeCloseTo(7.5);
-    expect(effectiveHalfLifeHours({ ...base, smoker: true, birthControlPill: true })).toBeCloseTo(4.875);
+  it('keeps values inside 1.5–9.5 h', () => {
+    expect(clampHalfLifeHours(3)).toBe(3);
+    expect(clampHalfLifeHours(7.5)).toBe(7.5);
+    expect(clampHalfLifeHours(0.5)).toBe(1.5);
+    expect(clampHalfLifeHours(20)).toBe(9.5);
   });
 
-  it('uses the pregnancy value instead of preset and modifiers, clamped to 1.5–15 h', () => {
-    expect(effectiveHalfLifeHours({ ...base, smoker: true, pregnancyHalfLifeHours: 12 })).toBe(12);
-    expect(effectiveHalfLifeHours({ ...base, pregnancyHalfLifeHours: 20 })).toBe(15);
-    expect(effectiveHalfLifeHours({ ...base, pregnancyHalfLifeHours: 0.5 })).toBe(1.5);
+  it('falls back to the default for a value that is not a number', () => {
+    expect(clampHalfLifeHours(Number.NaN)).toBe(5);
+    expect(clampHalfLifeHours(Number.POSITIVE_INFINITY)).toBe(5);
   });
 });

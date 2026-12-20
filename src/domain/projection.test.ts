@@ -1,16 +1,10 @@
-import type { HalfLifeProfile } from './half-life';
 import { dailyStatus, dailyTotalMg, dailyTotals, isOverSingleDose } from './limits';
 import { HOUR_MS } from './pharmacokinetics';
 import { SLEEP_DEFAULTS, bedtimesBetween, nextBedtime, project } from './projection';
 
 const day = (d: number, h: number, m = 0) => new Date(2026, 0, d, h, m).getTime();
 
-const typical: HalfLifeProfile = {
-  preset: 'typical',
-  smoker: false,
-  birthControlPill: false,
-  pregnancyHalfLifeHours: null,
-};
+const typical = 5;
 
 describe('nextBedtime (default 23:00–00:00)', () => {
   it('is tonight during the day', () => {

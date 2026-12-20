@@ -10,7 +10,7 @@ const NO_DRINKS: LoggedDrink[] = [];
 
 /**
  * Drinks from the last `days` days, kept up to date when the drinks table changes.
- * 7 days covers ten half-lives even at the 15 h pregnancy maximum.
+ * 7 days covers ten half-lives even at the 9.5 h maximum.
  */
 export function useRecentDrinks(days = 7): LoggedDrink[] {
   const load = useCallback(

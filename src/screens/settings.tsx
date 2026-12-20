@@ -1,16 +1,18 @@
 import { Button, Host } from '@expo/ui';
 // Android-only app: Compose components are safe to use directly.
-import { AlertDialog, Text, TextButton } from '@expo/ui/jetpack-compose';
+import { AlertDialog, Icon, ListItem, Text, TextButton } from '@expo/ui/jetpack-compose';
+import { clickable, fillMaxWidth } from '@expo/ui/jetpack-compose/modifiers';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { Group } from '@/components/form-parts';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { SOURCES } from '@/constants/sources';
 import { useLatestLevelReset } from '@/hooks/use-level-resets';
 import { useTheme } from '@/hooks/use-theme';
@@ -21,21 +23,21 @@ export function SettingsScreen() {
   const { t } = useI18n();
   return (
     <Screen title={t('tabs.settings')} gap={Spacing.five}>
-      <ThemedText color="textSecondary">{t('settings.placeholder')}</ThemedText>
+      <PreferencesRow />
 
       <Section title={t('settings.levelTitle')}>
-        <ResetLevelCard />
+        <ResetLevel />
       </Section>
 
       <Section title={t('settings.disclaimersTitle')}>
-        <ThemedView background="surface" style={styles.card}>
+        <Group>
           <ThemedText>{t('disclaimers.estimates')}</ThemedText>
           <ThemedText>{t('disclaimers.medical')}</ThemedText>
-        </ThemedView>
+        </Group>
       </Section>
 
       <Section title={t('settings.sourcesTitle')}>
-        <ThemedView background="surface" style={styles.card}>
+        <Group>
           {SOURCES.map((s) => (
             <Pressable key={s.url} accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(s.url)}>
               <ThemedText color="primary" style={styles.link}>
@@ -43,14 +45,46 @@ export function SettingsScreen() {
               </ThemedText>
             </Pressable>
           ))}
-        </ThemedView>
+        </Group>
       </Section>
     </Screen>
   );
 }
 
+const CHEVRON_ICON = require('@/assets/icons/chevron_right.xml');
+const TITLE_STYLE = {
+  fontSize: Type.subtitle.fontSize,
+  lineHeight: Type.subtitle.lineHeight,
+  fontWeight: Type.subtitle.fontWeight,
+} as const;
+
+/** Opens the Preferences screen. Bleeds to the screen edges like a native list row. */
+function PreferencesRow() {
+  const colors = useTheme();
+  const { t } = useI18n();
+  return (
+    <Host matchContents={{ vertical: true }} seedColor={colors.primary} style={styles.row}>
+      <ListItem
+        colors={{
+          containerColor: 'transparent',
+          contentColor: colors.text,
+          trailingContentColor: colors.textSecondary,
+        }}
+        modifiers={[fillMaxWidth(), clickable(() => router.push('/preferences'))]}>
+        <ListItem.HeadlineContent>
+          {/* Same size as the section titles (ThemedText "subtitle"). */}
+          <Text style={TITLE_STYLE}>{t('preferences.title')}</Text>
+        </ListItem.HeadlineContent>
+        <ListItem.TrailingContent>
+          <Icon source={CHEVRON_ICON} size={24} />
+        </ListItem.TrailingContent>
+      </ListItem>
+    </Host>
+  );
+}
+
 /** Sets the caffeine level to 0 now, after a confirm dialog. Drinks stay logged (data.md §2 Level reset). */
-function ResetLevelCard() {
+function ResetLevel() {
   const db = useSQLiteContext();
   const colors = useTheme();
   const { t, formatDate, formatTime } = useI18n();
@@ -69,7 +103,7 @@ function ResetLevelCard() {
   };
 
   return (
-    <ThemedView background="surface" style={styles.card}>
+    <Group>
       <ThemedText>{t('settings.resetLevelInfo')}</ThemedText>
       <Host matchContents seedColor={colors.primary}>
         <Button variant="outlined" label={t('settings.resetLevel')} onPress={() => setConfirming(true)} />
@@ -107,15 +141,12 @@ function ResetLevelCard() {
           </AlertDialog>
         </Host>
       ) : null}
-    </ThemedView>
+    </Group>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    padding: Spacing.three,
-    borderRadius: Radius.medium,
-    gap: Spacing.three,
-  },
+  // Cancels the screen padding so the row and its ripple reach the edges; ListItem pads its content.
+  row: { marginHorizontal: -Spacing.three },
   link: { textDecorationLine: 'underline' },
 });

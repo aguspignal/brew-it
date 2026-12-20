@@ -31,16 +31,16 @@ The user can reset the caffeine level (Settings). At the reset time, Gut and Bod
 | --------------------------- | ---------------- | ----------------------------------------------------------------------------- |
 | Absorbed fraction           | 99%              | Fully absorbed within ~45 min, peak at 15–120 min                             |
 | ka                          | 6 /h             | Gives a peak at ~40 min                                                       |
-| Half-life                   | 5 h              | Normal range 1.5–9.5 h. Let the user choose Fast 3 h / Typical 5 h / Slow 8 h |
-| Smoker                      | half-life × 0.65 |                                                                               |
-| Estrogen birth-control pill | half-life × 1.5  |                                                                               |
-| Pregnancy                   | up to 15 h       | User sets it                                                                  |
+| Half-life                   | 5 h              | Normal range 1.5–9.5 h. The user sets it in hours (1.5–9.5 h, 0.5 h steps)    |
 
 Check: 150 mg at 15:00 with a 5 h half-life leaves ≈ 50 mg at 23:00.
 
+The app does not model personal factors that change the half-life (smoking, medication, pregnancy and others). The user can set their own half-life instead.
+
 ### Sleep threshold
 
-- Default 60 mg at bedtime
+- Default 60 mg at bedtime. The user can change it (5–200 mg).
+- Default bedtime 23:00–00:00. The user can change both ends.
 
 ### Daily limits
 
@@ -112,8 +112,6 @@ Coming later (tea, energy drinks, etc)
 ### Sources
 
 - IOM 2001, Pharmacology of Caffeine: https://www.ncbi.nlm.nih.gov/books/NBK223808/
-- Abernethy & Todd 1985 (birth-control pill): https://doi.org/10.1007/BF00544361
-- Smoking and CYP1A2, 2011: https://pubmed.ncbi.nlm.nih.gov/21593735/
 - Gardiner 2023, meta-analysis: https://doi.org/10.1016/j.smrv.2023.101764
 - Gardiner 2025, dose and timing trial: https://doi.org/10.1093/sleep/zsae230
 - EFSA 2015, safety of caffeine: https://efsa.europa.eu/en/efsajournal/pub/4102

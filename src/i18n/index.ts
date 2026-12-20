@@ -1,57 +1,64 @@
 /**
- * Minimal typed i18n. The language follows the phone (Spanish if the phone is in any
- * Spanish locale, English otherwise). Strings use {{name}} placeholders.
+ * Minimal typed i18n. Language, time format and date format come from the settings;
+ * "system" follows the phone (Spanish for any Spanish locale, English otherwise).
  */
-import { useLocales } from 'expo-localization';
+import { useCalendars, useLocales } from 'expo-localization';
 import { useCallback, useMemo } from 'react';
 
-import { en } from './en';
-import { es } from './es';
-import type { Dictionary, Language, TKey } from './types';
+import { useSettings } from '@/hooks/use-settings';
 
+import {
+  formatClock,
+  formatShortDate,
+  localeDateOrder,
+  resolveDateOrder,
+  resolveIs24Hour,
+  resolveLanguage,
+  resolveLocale,
+} from './format';
+import { type TParams, translate, weekdayAbbreviation } from './translate';
+import type { TKey } from './types';
+
+export type { DateFormat, LanguageSetting, TimeFormat } from './format';
+export type { TParams } from './translate';
 export type { Language, TKey } from './types';
 
-const DICTIONARIES: Record<Language, Dictionary> = { en, es };
-
-export function languageFromTag(languageCode: string | null | undefined): Language {
-  return languageCode?.toLowerCase().startsWith('es') ? 'es' : 'en';
-}
-
-export type TParams = Record<string, string | number>;
-
-export function translate(lang: Language, key: TKey, params?: TParams): string {
-  const value = key
-    .split('.')
-    .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], DICTIONARIES[lang]);
-  const text = typeof value === 'string' ? value : key;
-  if (!params) return text;
-  return text.replace(/\{\{(\w+)\}\}/g, (match, name: string) =>
-    name in params ? String(params[name]) : match,
-  );
-}
-
-/** First three letters of a weekday name, capitalized: "miércoles" → "Mié", "Thursday" → "Thu". */
-export function weekdayAbbreviation(weekday: string, locale?: string): string {
-  const three = [...weekday.replace(/[^\p{L}]/gu, '')].slice(0, 3).join('');
-  return three.charAt(0).toLocaleUpperCase(locale) + three.slice(1);
-}
-
 export function useI18n() {
+  const { settings } = useSettings();
   const [primary] = useLocales();
-  const lang = languageFromTag(primary?.languageCode);
+  const [calendar] = useCalendars();
+
+  const lang = resolveLanguage(settings.language, primary?.languageCode);
   /** BCP 47 tag for Intl formatting, e.g. "es-AR". */
-  const locale = primary?.languageTag ?? lang;
+  const locale = resolveLocale(lang, primary?.languageTag, primary?.regionCode);
+  const phoneUses24Hour = calendar?.uses24hourClock;
+  const is24Hour = resolveIs24Hour(settings.timeFormat, phoneUses24Hour, locale);
+  const dateOrder = resolveDateOrder(settings.dateFormat, locale);
+
+  /** What "system" resolves to, for labelling the phone-setting choices. */
+  const phone = useMemo(
+    () => ({
+      lang: resolveLanguage('system', primary?.languageCode),
+      is24Hour: resolveIs24Hour('system', phoneUses24Hour, locale),
+      dateOrder: localeDateOrder(locale),
+    }),
+    [primary?.languageCode, phoneUses24Hour, locale],
+  );
 
   const t = useCallback((key: TKey, params?: TParams) => translate(lang, key, params), [lang]);
 
+  const periods = useMemo(() => ({ am: translate(lang, 'time.am'), pm: translate(lang, 'time.pm') }), [lang]);
+
+  /** Clock time in the chosen 12/24 h format. Pass `is24` to preview the other format. */
   const formatTime = useCallback(
-    (ms: number) => new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
-    [locale],
+    (ms: number, is24 = is24Hour) => formatClock(ms, is24, periods),
+    [is24Hour, periods],
   );
 
+  /** Weekday, day and short month in the chosen order. Pass `order` to preview another one. */
   const formatDate = useCallback(
-    (ms: number) => new Date(ms).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
-    [locale],
+    (ms: number, order = dateOrder) => formatShortDate(ms, locale, order),
+    [locale, dateOrder],
   );
 
   /** Weekday as its first three letters, e.g. "Mon" or "Mié" (bar chart labels). */
@@ -61,7 +68,7 @@ export function useI18n() {
   );
 
   return useMemo(
-    () => ({ lang, locale, t, formatTime, formatDate, formatWeekday }),
-    [lang, locale, t, formatTime, formatDate, formatWeekday],
+    () => ({ lang, locale, is24Hour, phone, t, formatTime, formatDate, formatWeekday }),
+    [lang, locale, is24Hour, phone, t, formatTime, formatDate, formatWeekday],
   );
 }

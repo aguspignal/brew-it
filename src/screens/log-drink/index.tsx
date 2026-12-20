@@ -52,7 +52,7 @@ const SPECIES = ['arabica', 'robusta'] as const;
 export function LogDrinkScreen() {
   const db = useSQLiteContext();
   const colors = useTheme();
-  const { t, locale, formatDate, formatTime } = useI18n();
+  const { t, locale, is24Hour, formatDate, formatTime } = useI18n();
   const { settings } = useSettings();
   const now = useNow();
 
@@ -263,6 +263,7 @@ export function LogDrinkScreen() {
         <DateTimePicker
           value={new Date(form.startedAt)}
           mode={picker}
+          is24Hour={is24Hour}
           maximumDate={picker === 'date' ? new Date(now) : undefined}
           accentColor={colors.primary}
           onChange={(event, date) => {

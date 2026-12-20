@@ -21,6 +21,8 @@ export type StepperProps = {
   max: number;
   /** Decimals shown and kept. */
   decimals?: number;
+  /** Hides the "label (unit)" line above the field; the label is still read by screen readers. */
+  hideLabel?: boolean;
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -33,7 +35,17 @@ export function parseNumber(text: string): number | null {
 }
 
 /** − [ value ] unit + ; the number is also editable with the keyboard. */
-export function Stepper({ label, unit, value, onChange, step, min, max, decimals = 0 }: StepperProps) {
+export function Stepper({
+  label,
+  unit,
+  value,
+  onChange,
+  step,
+  min,
+  max,
+  decimals = 0,
+  hideLabel = false,
+}: StepperProps) {
   const colors = useTheme();
   const { t } = useI18n();
   const factor = 10 ** decimals;
@@ -50,9 +62,11 @@ export function Stepper({ label, unit, value, onChange, step, min, max, decimals
 
   return (
     <View style={styles.root}>
-      <ThemedText type="label" color="textSecondary">
-        {`${label} (${unit})`}
-      </ThemedText>
+      {hideLabel ? null : (
+        <ThemedText type="label" color="textSecondary">
+          {`${label} (${unit})`}
+        </ThemedText>
+      )}
       <Host matchContents={{ vertical: true }} seedColor={colors.primary}>
         <Row spacing={Spacing.two} alignment="center">
           <Button
@@ -66,10 +80,11 @@ export function Stepper({ label, unit, value, onChange, step, min, max, decimals
             value={text}
             keyboardType="decimal-pad"
             textAlign="center"
-            accessibilityLabel={label}
+            accessibilityLabel={`${label} (${unit})`}
             onChangeText={(s) => {
               const n = parseNumber(s);
-              if (n != null) commit(n);
+              // Below the minimum the user may still be typing ("4" on the way to "40"): wait for more.
+              if (n != null && n >= min) commit(n);
             }}
             onBlur={() => text.set(format(value))}
             cursorColor={colors.primary}

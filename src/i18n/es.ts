@@ -65,7 +65,31 @@ export const es: Dictionary = {
     chartA11y: 'Cafeína por día, últimos {{days}} días: {{list}}. Límite diario: {{limit}} mg.',
     chartA11yDay: '{{day}}: {{mg}} mg',
   },
+  preferences: {
+    title: 'Preferencias',
+  },
   settings: {
+    halfLifeTitle: 'Vida media de la cafeína',
+    halfLife: 'Vida media',
+    halfLifeHint:
+      'Horas que tarda tu cuerpo en eliminar la mitad de la cafeína. Adulto típico: {{typical}} h. Rango normal: {{min}}–{{max}} h.',
+    sleepTitle: 'Sueño',
+    bedtime: 'Hora de dormir',
+    bedtimeStart: 'La hora de dormir empieza a las {{time}}',
+    bedtimeEnd: 'La hora de dormir termina a las {{time}}',
+    threshold: 'Umbral para dormir',
+    thresholdHint: 'Lo ideal es estar por debajo de este valor al ir a dormir. Predeterminado: {{mg}} mg.',
+    formatTitle: 'Unidades y formato',
+    volumeUnit: 'Volumen',
+    timeFormat: 'Formato de hora',
+    dateFormat: 'Formato de fecha',
+    language: 'Idioma',
+    phoneSetting: 'Ajuste del teléfono ({{example}})',
+    time24: '24 horas ({{example}})',
+    time12: '12 horas ({{example}})',
+    dayFirst: 'Día primero ({{example}})',
+    monthFirst: 'Mes primero ({{example}})',
+    saveFailed: 'No se pudo guardar el ajuste. Inténtalo de nuevo.',
     levelTitle: 'Nivel de cafeína',
     resetLevelInfo:
       'Pone la cafeína en tu cuerpo en 0 mg ahora. Tus bebidas siguen en tu registro y en los totales diarios. Las bebidas que registres después cuentan, aunque las hayas tomado antes.',
@@ -79,7 +103,14 @@ export const es: Dictionary = {
     cancel: 'Cancelar',
     disclaimersTitle: 'Avisos',
     sourcesTitle: 'Fuentes',
-    placeholder: 'Los ajustes personales llegan pronto.',
+  },
+  languages: {
+    en: 'English',
+    es: 'Español',
+  },
+  time: {
+    am: 'a. m.',
+    pm: 'p. m.',
   },
   disclaimers: {
     estimates:
@@ -89,7 +120,9 @@ export const es: Dictionary = {
   },
   units: {
     g: 'g',
+    h: 'h',
     min: 'min',
+    mgUnit: 'mg',
     mlUnit: 'ml',
     flozUnit: 'fl oz',
     mg: '{{value}} mg',

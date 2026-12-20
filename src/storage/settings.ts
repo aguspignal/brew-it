@@ -1,28 +1,85 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { HalfLifeProfile } from '@/domain/half-life';
+import { HALF_LIFE_DEFAULT_HOURS, HALF_LIFE_LIMITS } from '@/domain/half-life';
 import { ADULT_LIMITS, type Limits } from '@/domain/limits';
-import { SLEEP_DEFAULTS, type SleepSettings } from '@/domain/projection';
+import { SLEEP_DEFAULTS, SLEEP_THRESHOLD_LIMITS, type SleepSettings } from '@/domain/projection';
+import {
+  DATE_FORMATS,
+  type DateFormat,
+  LANGUAGE_SETTINGS,
+  type LanguageSetting,
+  TIME_FORMATS,
+  type TimeFormat,
+} from '@/i18n/format';
 
 export type VolumeUnit = 'ml' | 'floz';
+export const VOLUME_UNITS: readonly VolumeUnit[] = ['ml', 'floz'];
 
 export type Settings = {
-  halfLife: HalfLifeProfile;
+  halfLifeHours: number;
   sleep: SleepSettings;
   limits: Limits;
   volumeUnit: VolumeUnit;
+  language: LanguageSetting;
+  timeFormat: TimeFormat;
+  dateFormat: DateFormat;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  halfLife: { preset: 'typical', smoker: false, birthControlPill: false, pregnancyHalfLifeHours: null },
+  halfLifeHours: HALF_LIFE_DEFAULT_HOURS,
   sleep: { ...SLEEP_DEFAULTS },
   limits: { ...ADULT_LIMITS },
   volumeUnit: 'ml',
+  language: 'system',
+  timeFormat: 'system',
+  dateFormat: 'system',
 };
 
 type SettingsKey = keyof Settings;
 
-/** Loads settings, filling anything missing with defaults (so new settings need no migration). */
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+const oneOf = <T extends string>(allowed: readonly T[], v: unknown, fallback: T): T =>
+  (allowed as readonly unknown[]).includes(v) ? (v as T) : fallback;
+
+/** A finite number kept inside [min, max]; the fallback for anything else. */
+const numberIn = (v: unknown, fallback: number, min: number, max: number): number =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+
+const minutesOfDay = (v: unknown, fallback: number): number =>
+  Number.isInteger(v) && (v as number) >= 0 && (v as number) < 24 * 60 ? (v as number) : fallback;
+
+/**
+ * Settings from stored values (key → parsed JSON). Anything missing or invalid gets its default,
+ * so new settings need no migration. Keys no longer used (e.g. the old `halfLife` profile) are ignored.
+ */
+export function parseSettings(stored: Partial<Record<string, unknown>>): Settings {
+  const d = DEFAULT_SETTINGS;
+  const sleep = isRecord(stored.sleep) ? stored.sleep : {};
+  const limits = isRecord(stored.limits) ? stored.limits : {};
+  return {
+    halfLifeHours: numberIn(stored.halfLifeHours, d.halfLifeHours, HALF_LIFE_LIMITS.min, HALF_LIFE_LIMITS.max),
+    sleep: {
+      thresholdMg: numberIn(
+        sleep.thresholdMg,
+        d.sleep.thresholdMg,
+        SLEEP_THRESHOLD_LIMITS.min,
+        SLEEP_THRESHOLD_LIMITS.max,
+      ),
+      bedtimeStart: minutesOfDay(sleep.bedtimeStart, d.sleep.bedtimeStart),
+      bedtimeEnd: minutesOfDay(sleep.bedtimeEnd, d.sleep.bedtimeEnd),
+    },
+    limits: {
+      dailyMg: numberIn(limits.dailyMg, d.limits.dailyMg, 1, Number.MAX_SAFE_INTEGER),
+      singleDoseMg: numberIn(limits.singleDoseMg, d.limits.singleDoseMg, 1, Number.MAX_SAFE_INTEGER),
+    },
+    volumeUnit: oneOf(VOLUME_UNITS, stored.volumeUnit, d.volumeUnit),
+    language: oneOf(LANGUAGE_SETTINGS, stored.language, d.language),
+    timeFormat: oneOf(TIME_FORMATS, stored.timeFormat, d.timeFormat),
+    dateFormat: oneOf(DATE_FORMATS, stored.dateFormat, d.dateFormat),
+  };
+}
+
 export async function loadSettings(db: SQLiteDatabase): Promise<Settings> {
   const rows = await db.getAllAsync<{ key: string; value: string }>('SELECT key, value FROM settings');
   const stored: Partial<Record<string, unknown>> = {};
@@ -33,20 +90,7 @@ export async function loadSettings(db: SQLiteDatabase): Promise<Settings> {
       // Ignore a corrupt value and fall back to the default.
     }
   }
-  const merge = <K extends SettingsKey>(key: K): Settings[K] => {
-    const def = DEFAULT_SETTINGS[key];
-    const v = stored[key];
-    if (v === undefined) return def;
-    return typeof def === 'object' && def !== null && typeof v === 'object' && v !== null
-      ? ({ ...def, ...v } as Settings[K])
-      : (v as Settings[K]);
-  };
-  return {
-    halfLife: merge('halfLife'),
-    sleep: merge('sleep'),
-    limits: merge('limits'),
-    volumeUnit: merge('volumeUnit'),
-  };
+  return parseSettings(stored);
 }
 
 export async function saveSetting<K extends SettingsKey>(

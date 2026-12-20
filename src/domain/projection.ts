@@ -2,7 +2,6 @@
  * What the app reports from the simulation: now, the ±24 h curve, the bedtime value,
  * and when the level drops below the sleep threshold (data.md §1, §2).
  */
-import { type HalfLifeProfile, effectiveHalfLifeHours } from './half-life';
 import {
   type BodySeries,
   HOUR_MS,
@@ -18,6 +17,13 @@ export const SLEEP_DEFAULTS = {
   thresholdMg: 60,
   bedtimeStart: 23 * 60,
   bedtimeEnd: 0,
+} as const;
+
+/** Range the user can set the sleep threshold in (data.md §2 Sleep threshold). */
+export const SLEEP_THRESHOLD_LIMITS = {
+  min: 5,
+  max: 200,
+  step: 5,
 } as const;
 
 export type SleepSettings = {
@@ -81,12 +87,11 @@ const THRESHOLD_SEARCH_HOURS = 48;
 /** `resetsMs`: times the user reset the level to 0 (data.md §2 Level reset). */
 export function project(
   intakes: readonly Intake[],
-  profile: HalfLifeProfile,
+  halfLifeHours: number,
   sleep: SleepSettings,
   nowMs: number,
   resetsMs: readonly number[] = [],
 ): Projection {
-  const halfLifeHours = effectiveHalfLifeHours(profile);
   const params = { halfLifeHours };
 
   const bedtime = nextBedtime(nowMs, sleep);

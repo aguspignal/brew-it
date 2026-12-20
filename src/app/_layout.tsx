@@ -43,6 +43,8 @@ export default function RootLayout() {
             <StatusBar style="auto" />
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(tabs)" />
+              {/* The screen sets its translated title. */}
+              <Stack.Screen name="preferences" options={{ headerShown: true, title: '' }} />
               <Stack.Screen
                 name="log-drink"
                 options={{

@@ -63,7 +63,31 @@ export const en = {
     chartA11y: 'Caffeine per day, last {{days}} days: {{list}}. Daily limit {{limit}} mg.',
     chartA11yDay: '{{day}}: {{mg}} mg',
   },
+  preferences: {
+    title: 'Preferences',
+  },
   settings: {
+    halfLifeTitle: 'Caffeine half-life',
+    halfLife: 'Half-life',
+    halfLifeHint:
+      'Hours your body takes to clear half the caffeine. Typical adult: {{typical}} h. Normal range: {{min}}–{{max}} h.',
+    sleepTitle: 'Sleep',
+    bedtime: 'Bedtime',
+    bedtimeStart: 'Bedtime starts at {{time}}',
+    bedtimeEnd: 'Bedtime ends at {{time}}',
+    threshold: 'Sleep threshold',
+    thresholdHint: 'Aim to be below this at bedtime. Default: {{mg}} mg.',
+    formatTitle: 'Units and format',
+    volumeUnit: 'Volume',
+    timeFormat: 'Time format',
+    dateFormat: 'Date format',
+    language: 'Language',
+    phoneSetting: 'Phone setting ({{example}})',
+    time24: '24-hour ({{example}})',
+    time12: '12-hour ({{example}})',
+    dayFirst: 'Day first ({{example}})',
+    monthFirst: 'Month first ({{example}})',
+    saveFailed: 'Could not save the setting. Try again.',
     levelTitle: 'Caffeine level',
     resetLevelInfo:
       'Sets the caffeine in your body to 0 mg now. Your drinks stay in your log and in daily totals. Drinks you log afterwards count, even if you had them earlier.',
@@ -76,7 +100,14 @@ export const en = {
     cancel: 'Cancel',
     disclaimersTitle: 'Disclaimers',
     sourcesTitle: 'Sources',
-    placeholder: 'Personal settings coming soon.',
+  },
+  languages: {
+    en: 'English',
+    es: 'Español',
+  },
+  time: {
+    am: 'AM',
+    pm: 'PM',
   },
   disclaimers: {
     estimates:
@@ -86,7 +117,9 @@ export const en = {
   },
   units: {
     g: 'g',
+    h: 'h',
     min: 'min',
+    mgUnit: 'mg',
     mlUnit: 'ml',
     flozUnit: 'fl oz',
     mg: '{{value}} mg',
