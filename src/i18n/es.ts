@@ -31,7 +31,7 @@ export const es: Dictionary = {
     undoFailed: 'No se pudo restaurar la bebida.',
   },
   log: {
-    title: 'Agregar café',
+    title: 'Agregar bebida',
     quickAdd: 'Agregado rápido (se registra ahora)',
     method: 'Método de preparación',
     beans: 'Granos',

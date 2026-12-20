@@ -22,8 +22,8 @@ export function SettingsScreen() {
   return (
     <Screen title={t('tabs.settings')} gap={Spacing.five}>
       <View style={styles.rows}>
-        <NavRow title={t('preferences.title')} href="/preferences" />
-        <NavRow title={t('information.title')} href="/information" />
+        <NavRow title={t('preferences.title')} icon={PREFERENCES_ICON} href="/preferences" />
+        <NavRow title={t('information.title')} icon={INFORMATION_ICON} href="/information" />
       </View>
 
       <Section title={t('settings.levelTitle')}>
@@ -33,15 +33,16 @@ export function SettingsScreen() {
   );
 }
 
-const CHEVRON_ICON = require('@/assets/icons/chevron_right.xml');
+const PREFERENCES_ICON = require('@/assets/icons/tune.xml');
+const INFORMATION_ICON = require('@/assets/icons/info.xml');
 const TITLE_STYLE = {
   fontSize: Type.subtitle.fontSize,
   lineHeight: Type.subtitle.lineHeight,
   fontWeight: Type.subtitle.fontWeight,
 } as const;
 
-/** Opens another screen over the tabs. Bleeds to the screen edges like a native list row. */
-function NavRow({ title, href }: { title: string; href: Href }) {
+/** Opens another screen over the tabs, with an icon before its title. Bleeds to the screen edges like a native list row. */
+function NavRow({ title, icon, href }: { title: string; icon: number; href: Href }) {
   const colors = useTheme();
   return (
     <Host matchContents={{ vertical: true }} seedColor={colors.primary} style={styles.row}>
@@ -49,16 +50,16 @@ function NavRow({ title, href }: { title: string; href: Href }) {
         colors={{
           containerColor: 'transparent',
           contentColor: colors.text,
-          trailingContentColor: colors.textSecondary,
+          leadingContentColor: colors.textSecondary,
         }}
         modifiers={[fillMaxWidth(), clickable(() => router.push(href))]}>
+        <ListItem.LeadingContent>
+          <Icon source={icon} size={24} />
+        </ListItem.LeadingContent>
         <ListItem.HeadlineContent>
           {/* Same size as the section titles (ThemedText "subtitle"). */}
           <Text style={TITLE_STYLE}>{title}</Text>
         </ListItem.HeadlineContent>
-        <ListItem.TrailingContent>
-          <Icon source={CHEVRON_ICON} size={24} />
-        </ListItem.TrailingContent>
       </ListItem>
     </Host>
   );

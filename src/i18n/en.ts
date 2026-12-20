@@ -29,7 +29,7 @@ export const en = {
     undoFailed: 'Could not restore the drink.',
   },
   log: {
-    title: 'Add coffee',
+    title: 'Add drink',
     quickAdd: 'Quick add (logged now)',
     method: 'Brewing method',
     beans: 'Beans',

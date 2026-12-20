@@ -4,7 +4,8 @@ Material Icons (Google), Apache License 2.0: https://github.com/google/material-
 - schedule.xml
 - delete.xml (delete_outline)
 - check.xml
-- chevron_right.xml
+- tune.xml
+- info.xml (info_outline)
 
 Drawn for this app (24 × 24 outline, 2-unit lines, filled paths only because the `@expo/ui`
 vector parser skips strokes and groups; tinted where they are shown):
