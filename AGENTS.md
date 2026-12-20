@@ -56,5 +56,6 @@ Docs: https://docs.expo.dev/eas/index.md
 - Level reset: clears only drinks logged before it (`created_at` < reset time); a drink logged later counts even if it started earlier. Resets are not marked on the chart.
 - Half-life: one value in hours set by the user (default 5 h, 1.5–9.5 h, 0.5 h steps). No smoker, pill, pregnancy or other modifiers.
 - Sleep: bedtime range (default 23:00–00:00) and sleep threshold (default 60 mg, 5–200 mg) are set in Settings.
+- Daily limit: set in Preferences (default 400 mg, 50–600 mg, 25 mg steps). Used by Today's total and the History chart.
 - Logging: home brew only for now. Water ml is shown as a brew ratio and does not change caffeine per gram (data.md §3a). For every method except the espresso family the form asks how much was drunk (ml, prefilled with the whole brew); fraction drunk = ml drunk ÷ water, plain ratio. Drinking time defaults to 5 min for every method.
 - Domain logic stays pure TypeScript with colocated `*.test.ts` files. Run `npm test`, `npm run typecheck` and `npm run lint` before finishing.

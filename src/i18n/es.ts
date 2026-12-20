@@ -73,6 +73,9 @@ export const es: Dictionary = {
     halfLife: 'Vida media',
     halfLifeHint:
       'Horas que tarda tu cuerpo en eliminar la mitad de la cafeína. Adulto típico: {{typical}} h. Rango normal: {{min}}–{{max}} h.',
+    dailyLimitTitle: 'Límite diario',
+    dailyLimit: 'Límite diario',
+    dailyLimitHint: 'Máximo de cafeína que quieres en un día. Pauta para adultos sanos: {{mg}} mg.',
     sleepTitle: 'Sueño',
     bedtime: 'Hora de dormir',
     bedtimeStart: 'La hora de dormir empieza a las {{time}}',

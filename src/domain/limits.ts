@@ -9,6 +9,13 @@ export const ADULT_LIMITS = {
 
 export type Limits = { dailyMg: number; singleDoseMg: number };
 
+/** Range of the daily limit the user can set (app decision). */
+export const DAILY_LIMIT_RANGE = {
+  min: 50,
+  max: 600,
+  step: 25,
+} as const;
+
 /** Total mg logged on the local calendar day containing `dayMs`. A drink counts on the day it started. */
 export function dailyTotalMg(intakes: readonly Intake[], dayMs: number): number {
   const start = startOfLocalDay(dayMs);

@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { HALF_LIFE_DEFAULT_HOURS, HALF_LIFE_LIMITS } from '@/domain/half-life';
-import { ADULT_LIMITS, type Limits } from '@/domain/limits';
+import { ADULT_LIMITS, DAILY_LIMIT_RANGE, type Limits } from '@/domain/limits';
 import { SLEEP_DEFAULTS, SLEEP_THRESHOLD_LIMITS, type SleepSettings } from '@/domain/projection';
 import {
   DATE_FORMATS,
@@ -70,7 +70,7 @@ export function parseSettings(stored: Partial<Record<string, unknown>>): Setting
       bedtimeEnd: minutesOfDay(sleep.bedtimeEnd, d.sleep.bedtimeEnd),
     },
     limits: {
-      dailyMg: numberIn(limits.dailyMg, d.limits.dailyMg, 1, Number.MAX_SAFE_INTEGER),
+      dailyMg: numberIn(limits.dailyMg, d.limits.dailyMg, DAILY_LIMIT_RANGE.min, DAILY_LIMIT_RANGE.max),
       singleDoseMg: numberIn(limits.singleDoseMg, d.limits.singleDoseMg, 1, Number.MAX_SAFE_INTEGER),
     },
     volumeUnit: oneOf(VOLUME_UNITS, stored.volumeUnit, d.volumeUnit),

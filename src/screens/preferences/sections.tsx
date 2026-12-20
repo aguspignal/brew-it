@@ -1,4 +1,4 @@
-/** Personal preferences: half-life, sleep (bedtime and threshold), units and formats, language. */
+/** Personal preferences: half-life, daily limit, sleep (bedtime and threshold), units and formats, language. */
 import { Button, Host, Icon, Row, Text } from '@expo/ui';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
@@ -14,6 +14,7 @@ import { Stepper } from '@/components/stepper';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { HALF_LIFE_DEFAULT_HOURS, HALF_LIFE_LIMITS } from '@/domain/half-life';
+import { ADULT_LIMITS, DAILY_LIMIT_RANGE } from '@/domain/limits';
 import { SLEEP_DEFAULTS, SLEEP_THRESHOLD_LIMITS } from '@/domain/projection';
 import { type MinutesOfDay, atTimeOfDay } from '@/domain/time-of-day';
 import { useNow } from '@/hooks/use-now';
@@ -67,6 +68,30 @@ export function HalfLifeSection() {
             max: hours(HALF_LIFE_LIMITS.max),
           })}
         </Hint>
+        <SaveError failed={failed} />
+      </Group>
+    </Section>
+  );
+}
+
+export function DailyLimitSection() {
+  const { t } = useI18n();
+  const { settings } = useSettings();
+  const { save, failed } = useSaveSetting();
+  const { limits } = settings;
+
+  return (
+    <Section title={t('settings.dailyLimitTitle')}>
+      <Group>
+        <Stepper
+          label={t('settings.dailyLimit')}
+          unit={t('units.mgUnit')}
+          value={limits.dailyMg}
+          onChange={(v) => save('limits', { ...limits, dailyMg: v })}
+          {...DAILY_LIMIT_RANGE}
+          hideLabel
+        />
+        <Hint>{t('settings.dailyLimitHint', { mg: ADULT_LIMITS.dailyMg })}</Hint>
         <SaveError failed={failed} />
       </Group>
     </Section>

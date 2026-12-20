@@ -71,6 +71,9 @@ export const en = {
     halfLife: 'Half-life',
     halfLifeHint:
       'Hours your body takes to clear half the caffeine. Typical adult: {{typical}} h. Normal range: {{min}}–{{max}} h.',
+    dailyLimitTitle: 'Daily limit',
+    dailyLimit: 'Daily limit',
+    dailyLimitHint: 'Most caffeine you want in one day. Guideline for healthy adults: {{mg}} mg.',
     sleepTitle: 'Sleep',
     bedtime: 'Bedtime',
     bedtimeStart: 'Bedtime starts at {{time}}',

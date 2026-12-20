@@ -5,6 +5,14 @@ describe('parseSettings', () => {
     expect(parseSettings({})).toEqual(DEFAULT_SETTINGS);
     expect(DEFAULT_SETTINGS.halfLifeHours).toBe(5);
     expect(DEFAULT_SETTINGS.sleep).toEqual({ thresholdMg: 60, bedtimeStart: 23 * 60, bedtimeEnd: 0 });
+    expect(DEFAULT_SETTINGS.limits.dailyMg).toBe(400);
+  });
+
+  it('keeps a valid daily limit and clamps one out of range', () => {
+    expect(parseSettings({ limits: { dailyMg: 300 } }).limits.dailyMg).toBe(300);
+    expect(parseSettings({ limits: { dailyMg: 5 } }).limits.dailyMg).toBe(50);
+    expect(parseSettings({ limits: { dailyMg: 5000 } }).limits.dailyMg).toBe(600);
+    expect(parseSettings({ limits: { dailyMg: 'lots' } }).limits.dailyMg).toBe(400);
   });
 
   it('keeps valid stored values', () => {
