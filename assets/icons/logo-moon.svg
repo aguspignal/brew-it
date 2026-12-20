@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <mask id="crescent">
+      <rect width="180" height="180" fill="#fff"/>
+      <circle cx="106" cy="40" r="24" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="180" height="180" rx="40" fill="#6F4E37"/>
+  <circle cx="90" cy="51" r="27" fill="#C8A27A" mask="url(#crescent)"/>
+  <path d="M50 92 H122 V124 a28 28 0 0 1 -28 28 H78 a28 28 0 0 1 -28 -28 Z" fill="#FBF7F2"/>
+  <path d="M122 100 h8 a14 14 0 0 1 0 28 h-8" fill="none" stroke="#FBF7F2" stroke-width="8"/>
+</svg>

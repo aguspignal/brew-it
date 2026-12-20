@@ -13,7 +13,7 @@
     "android": {
       "package": "com.caffeinetracker.app",
       "adaptiveIcon": {
-        "backgroundColor": "#F3EAE0",
+        "backgroundColor": "#6F4E37",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -29,9 +29,10 @@
         {
           "backgroundColor": "#FBF7F2",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76,
+          "imageWidth": 288,
           "dark": {
-            "backgroundColor": "#17110D"
+            "backgroundColor": "#17110D",
+            "image": "./assets/images/splash-icon-dark.png"
           }
         }
       ]
