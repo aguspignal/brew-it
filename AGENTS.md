@@ -48,6 +48,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - UI: `@expo/ui` (Jetpack Compose) for controls, React Native StyleSheet with tokens from `src/constants/theme.ts` for layout. No hardcoded colors in screens.
 - Theme: fixed coffee palette, light and dark, follows the system setting.
 - Navigation: bottom tabs Today / History / Settings; adding a drink opens the `log-drink` form sheet.
+- Chart: drawn with `react-native-svg`. Today shows −6 h to +18 h of the model's ±24 h curve (logged part solid, projection dashed), with the sleep threshold, bedtime band, now line and drink/reset markers. Drag along it to read time and mg.
 - i18n: English + Spanish (`src/i18n/`). Every user-visible string goes in both `en.ts` and `es.ts`; a test checks the keys match.
 - Units: ml by default, US fl oz option in settings. Coffee dose always in grams.
 - Daily totals use local calendar days (midnight). A drink counts on the day it started.

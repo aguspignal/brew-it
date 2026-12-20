@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { CaffeineChart } from '@/components/caffeine-chart/caffeine-chart';
 import { DrinkList } from '@/components/drink-list/drink-list';
 import { useDrinkDeletion } from '@/components/drink-list/use-drink-deletion';
 import { Screen } from '@/components/screen';
@@ -13,12 +14,12 @@ import { useSettings } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
-/** Today screen: the model's numbers as text (until the curve UI is built) and today's drinks. */
+/** Today screen: caffeine now, the curve, the bedtime outlook, today's total and today's drinks. */
 export function TodayScreen() {
   const colors = useTheme();
   const { t, formatTime } = useI18n();
   const { settings } = useSettings();
-  const { now, projection, today, todayDrinks, lastResetMs } = useProjection();
+  const { now, projection, today, todayDrinks, lastResetMs, drinkTimesMs, resetsMs } = useProjection();
   const deletion = useDrinkDeletion(FAB_BOTTOM + FAB_HEIGHT + Spacing.two);
   const threshold = settings.sleep.thresholdMg;
   const below = projection.belowThresholdAtMs;
@@ -46,6 +47,15 @@ export function TodayScreen() {
           ) : null}
         </ThemedView>
 
+        <CaffeineChart
+          curve={projection.curve}
+          nowMs={now}
+          thresholdMg={threshold}
+          sleep={settings.sleep}
+          drinkTimesMs={drinkTimesMs}
+          resetsMs={resetsMs}
+        />
+
         <ThemedView background="surface" style={styles.card}>
           <ThemedText type="label" color="textSecondary">
             {t('today.atBedtime', { time: formatTime(projection.bedtime.startMs) })}
@@ -68,8 +78,6 @@ export function TodayScreen() {
         ) : (
           <ThemedText color="textSecondary">{t('today.noDrinks')}</ThemedText>
         )}
-
-        <ThemedText color="textSecondary">{t('today.placeholder')}</ThemedText>
       </Screen>
 
       <Pressable

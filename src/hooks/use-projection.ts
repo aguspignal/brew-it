@@ -28,6 +28,9 @@ export function useProjection() {
       todayDrinks: drinks.filter((d) => startOfLocalDay(d.startedAt) === todayStart).reverse(),
       /** Latest level reset that is not in the future, or null. */
       lastResetMs: resets.findLast((r) => r <= now) ?? null,
+      /** Start times of the loaded drinks and the level resets, for the chart's markers. */
+      drinkTimesMs: drinks.map((d) => d.startedAt),
+      resetsMs: resets,
     };
   }, [drinks, resets, now, settings]);
 }

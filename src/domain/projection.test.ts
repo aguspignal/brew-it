@@ -1,7 +1,7 @@
 import type { HalfLifeProfile } from './half-life';
 import { dailyStatus, dailyTotalMg, dailyTotals, isOverSingleDose } from './limits';
 import { HOUR_MS } from './pharmacokinetics';
-import { SLEEP_DEFAULTS, nextBedtime, project } from './projection';
+import { SLEEP_DEFAULTS, bedtimesBetween, nextBedtime, project } from './projection';
 
 const day = (d: number, h: number, m = 0) => new Date(2026, 0, d, h, m).getTime();
 
@@ -36,6 +36,26 @@ describe('nextBedtime (default 23:00–00:00)', () => {
   it('handles a range within one day', () => {
     const s = { ...SLEEP_DEFAULTS, bedtimeStart: 21 * 60, bedtimeEnd: 22 * 60 };
     expect(nextBedtime(day(15, 21, 30), s)).toEqual({ startMs: day(15, 21), endMs: day(15, 22) });
+  });
+});
+
+describe('bedtimesBetween', () => {
+  it('lists every range that overlaps the window, including one already running', () => {
+    expect(bedtimesBetween(day(15, 23, 30), day(16, 23, 30), SLEEP_DEFAULTS)).toEqual([
+      { startMs: day(15, 23), endMs: day(16, 0) },
+      { startMs: day(16, 23), endMs: day(17, 0) },
+    ]);
+  });
+
+  it('finds a range that started the day before the window', () => {
+    const s = { ...SLEEP_DEFAULTS, bedtimeStart: 23 * 60, bedtimeEnd: 7 * 60 };
+    expect(bedtimesBetween(day(16, 6), day(16, 12), s)).toEqual([{ startMs: day(15, 23), endMs: day(16, 7) }]);
+  });
+
+  it('is empty when no range overlaps or the range has no length', () => {
+    expect(bedtimesBetween(day(15, 8), day(15, 20), SLEEP_DEFAULTS)).toEqual([]);
+    const zero = { ...SLEEP_DEFAULTS, bedtimeStart: 23 * 60, bedtimeEnd: 23 * 60 };
+    expect(bedtimesBetween(day(15, 8), day(16, 8), zero)).toEqual([]);
   });
 });
 

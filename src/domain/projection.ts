@@ -48,6 +48,23 @@ export function nextBedtime(nowMs: number, s: SleepSettings): { startMs: number;
   return { startMs, endMs: startMs + length };
 }
 
+/** Bedtime ranges that overlap [fromMs, toMs], oldest first. None if the range has no length. */
+export function bedtimesBetween(
+  fromMs: number,
+  toMs: number,
+  s: SleepSettings,
+): { startMs: number; endMs: number }[] {
+  const length = bedtimeLengthMin(s) * MINUTE_MS;
+  if (length <= 0 || toMs <= fromMs) return [];
+  const days = Math.ceil((toMs - fromMs) / (24 * HOUR_MS));
+  const ranges: { startMs: number; endMs: number }[] = [];
+  for (let offset = -1; offset <= days; offset++) {
+    const startMs = atTimeOfDay(fromMs, s.bedtimeStart, offset);
+    if (startMs < toMs && startMs + length > fromMs) ranges.push({ startMs, endMs: startMs + length });
+  }
+  return ranges;
+}
+
 export type Projection = {
   halfLifeHours: number;
   nowMg: number;
