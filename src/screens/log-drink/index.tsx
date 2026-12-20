@@ -1,12 +1,13 @@
 import { Button, Host, Icon, Row, Switch, Text } from '@expo/ui';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
-import { router } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BREW_METHOD_ICONS } from '@/components/brew-method-icons';
 import { MenuPicker } from '@/components/menu-picker';
 import { Stepper } from '@/components/stepper';
 import { ThemedText } from '@/components/themed-text';
@@ -49,6 +50,9 @@ const CLOCK_ICON = require('@/assets/icons/schedule.xml');
 const METHODS = Object.keys(BREW_YIELD_MG_PER_G) as BrewMethod[];
 const SPECIES = ['arabica', 'robusta'] as const;
 
+/** After saving, return to the Today tab. */
+const goToToday = () => router.dismissTo('/');
+
 export function LogDrinkScreen() {
   const db = useSQLiteContext();
   const colors = useTheme();
@@ -78,7 +82,7 @@ export function LogDrinkScreen() {
     setSaveFailed(false);
     try {
       await insertDrink(db, toDrinkRecord(form));
-      router.back();
+      goToToday();
     } catch {
       setSaveFailed(true);
       setSaving(false);
@@ -87,10 +91,9 @@ export function LogDrinkScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{ title: t('log.title') }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <ThemedText type="subtitle">{t('log.title')}</ThemedText>
-
-        {SHOW_QUICK_ADD ? <QuickAdd onLogged={() => router.back()} /> : null}
+        {SHOW_QUICK_ADD ? <QuickAdd onLogged={goToToday} /> : null}
 
         <View style={styles.field}>
           <ThemedText type="label" color="textSecondary">
@@ -99,7 +102,7 @@ export function LogDrinkScreen() {
           <Host matchContents={{ vertical: true }} seedColor={colors.primary}>
             <MenuPicker
               accessibilityLabel={t('log.method')}
-              options={METHODS.map((m) => ({ label: t(`brewMethods.${m}`), value: m }))}
+              options={METHODS.map((m) => ({ label: t(`brewMethods.${m}`), value: m, icon: BREW_METHOD_ICONS[m] }))}
               selectedValue={form.method}
               onValueChange={(m) => setForm((f) => withMethod(f, m))}
             />
@@ -234,9 +237,6 @@ export function LogDrinkScreen() {
               low: Math.round(estimate.lowMg),
               high: Math.round(estimate.highMg),
             })}
-          </ThemedText>
-          <ThemedText type="caption" color="textSecondary">
-            {t('log.estimateNote')}
           </ThemedText>
           {isOverSingleDose(estimate.mg, settings.limits) ? (
             <ThemedText type="caption" color="warning">

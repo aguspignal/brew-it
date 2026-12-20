@@ -46,7 +46,6 @@ export const en = {
     duration: 'Drinking time',
     durationHint: '0 min = all at once',
     estimate: 'Estimated caffeine',
-    estimateNote: '±25%: beans vary a lot.',
     singleDoseWarning: 'Over the {{mg}} mg single-dose guideline.',
     save: 'Save',
     invalid: 'Enter at least 1 g of coffee.',
@@ -65,6 +64,14 @@ export const en = {
   },
   preferences: {
     title: 'Preferences',
+  },
+  information: {
+    title: 'Information',
+    disclaimersTitle: 'Disclaimers',
+    sourcesTitle: 'Sources',
+    legalTitle: 'Legal',
+    privacyPolicy: 'Privacy policy',
+    termsOfService: 'Terms of service',
   },
   settings: {
     halfLifeTitle: 'Caffeine half-life',
@@ -93,7 +100,7 @@ export const en = {
     saveFailed: 'Could not save the setting. Try again.',
     levelTitle: 'Caffeine level',
     resetLevelInfo:
-      'Sets the caffeine in your body to 0 mg now. Your drinks stay in your log and in daily totals. Drinks you log afterwards count, even if you had them earlier.',
+      'Sets the caffeine in your body to 0 mg now. Your drinks stay in your log and in daily totals.',
     resetLevel: 'Reset caffeine level',
     lastReset: 'Last reset: {{date}}, {{time}}',
     resetFailed: 'Could not reset the level. Try again.',
@@ -101,8 +108,6 @@ export const en = {
     resetConfirmText: 'Your level will be 0 mg from now on. Drinks you logged stay in History and daily totals.',
     resetConfirm: 'Reset',
     cancel: 'Cancel',
-    disclaimersTitle: 'Disclaimers',
-    sourcesTitle: 'Sources',
   },
   languages: {
     en: 'English',

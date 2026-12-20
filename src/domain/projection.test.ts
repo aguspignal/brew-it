@@ -1,6 +1,14 @@
 import { dailyStatus, dailyTotalMg, dailyTotals, isOverSingleDose } from './limits';
 import { HOUR_MS } from './pharmacokinetics';
-import { SLEEP_DEFAULTS, bedtimesBetween, nextBedtime, project } from './projection';
+import {
+  SLEEP_DEFAULTS,
+  bedtimesBetween,
+  isValidBedtime,
+  nextBedtime,
+  project,
+  validBedtime,
+  withBedtimeEdge,
+} from './projection';
 
 const day = (d: number, h: number, m = 0) => new Date(2026, 0, d, h, m).getTime();
 
@@ -30,6 +38,42 @@ describe('nextBedtime (default 23:00–00:00)', () => {
   it('handles a range within one day', () => {
     const s = { ...SLEEP_DEFAULTS, bedtimeStart: 21 * 60, bedtimeEnd: 22 * 60 };
     expect(nextBedtime(day(15, 21, 30), s)).toEqual({ startMs: day(15, 21), endMs: day(15, 22) });
+  });
+});
+
+describe('bedtime range limits', () => {
+  const at = (h: number, m = 0) => h * 60 + m;
+  const range = (start: number, end: number) => ({ ...SLEEP_DEFAULTS, bedtimeStart: start, bedtimeEnd: end });
+
+  it('accepts 15 min to 4 h, across midnight too', () => {
+    expect(isValidBedtime(range(at(23), at(0)))).toBe(true);
+    expect(isValidBedtime(range(at(23), at(23, 15)))).toBe(true);
+    expect(isValidBedtime(range(at(23), at(3)))).toBe(true);
+    expect(isValidBedtime(range(at(23), at(23, 10)))).toBe(false);
+    expect(isValidBedtime(range(at(23), at(3, 1)))).toBe(false);
+    expect(isValidBedtime(range(at(23), at(23)))).toBe(false);
+  });
+
+  it('keeps a valid pick as it is', () => {
+    expect(withBedtimeEdge(range(at(23), at(0)), 'bedtimeEnd', at(1, 30))).toEqual(range(at(23), at(1, 30)));
+    expect(withBedtimeEdge(range(at(23), at(0)), 'bedtimeStart', at(22))).toEqual(range(at(22), at(0)));
+  });
+
+  it('moves the start when the end is picked before it', () => {
+    expect(withBedtimeEdge(range(at(23), at(0)), 'bedtimeEnd', at(22))).toEqual(range(at(21), at(22)));
+  });
+
+  it('moves the end when the start is picked after it', () => {
+    expect(withBedtimeEdge(range(at(23), at(0, 30)), 'bedtimeStart', at(1))).toEqual(range(at(1), at(2, 30)));
+  });
+
+  it('uses 1 h when the old length does not fit', () => {
+    expect(withBedtimeEdge(range(at(22), at(7)), 'bedtimeEnd', at(21))).toEqual(range(at(20), at(21)));
+  });
+
+  it('repairs an invalid range to 1 h from its start', () => {
+    expect(validBedtime(range(at(23), at(22)))).toEqual(range(at(23), at(0)));
+    expect(validBedtime(range(at(23), at(1)))).toEqual(range(at(23), at(1)));
   });
 });
 

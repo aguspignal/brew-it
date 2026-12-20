@@ -40,7 +40,7 @@ The app does not model personal factors that change the half-life (smoking, medi
 ### Sleep threshold
 
 - Default 60 mg at bedtime. The user can change it (5–200 mg).
-- Default bedtime 23:00–00:00. The user can change both ends.
+- Default bedtime 23:00–00:00. The user can change both ends. The range is 15 min to 4 h long and may cross midnight; if a change makes it shorter or longer, the other end moves to keep its previous length (1 h if that does not fit).
 
 ### Daily limits
 

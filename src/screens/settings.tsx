@@ -2,18 +2,16 @@ import { Button, Host } from '@expo/ui';
 // Android-only app: Compose components are safe to use directly.
 import { AlertDialog, Icon, ListItem, Text, TextButton } from '@expo/ui/jetpack-compose';
 import { clickable, fillMaxWidth } from '@expo/ui/jetpack-compose/modifiers';
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Group } from '@/components/form-parts';
 import { Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, Type } from '@/constants/theme';
-import { SOURCES } from '@/constants/sources';
 import { useLatestLevelReset } from '@/hooks/use-level-resets';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
@@ -23,29 +21,13 @@ export function SettingsScreen() {
   const { t } = useI18n();
   return (
     <Screen title={t('tabs.settings')} gap={Spacing.five}>
-      <PreferencesRow />
+      <View style={styles.rows}>
+        <NavRow title={t('preferences.title')} href="/preferences" />
+        <NavRow title={t('information.title')} href="/information" />
+      </View>
 
       <Section title={t('settings.levelTitle')}>
         <ResetLevel />
-      </Section>
-
-      <Section title={t('settings.disclaimersTitle')}>
-        <Group>
-          <ThemedText>{t('disclaimers.estimates')}</ThemedText>
-          <ThemedText>{t('disclaimers.medical')}</ThemedText>
-        </Group>
-      </Section>
-
-      <Section title={t('settings.sourcesTitle')}>
-        <Group>
-          {SOURCES.map((s) => (
-            <Pressable key={s.url} accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(s.url)}>
-              <ThemedText color="primary" style={styles.link}>
-                {s.title}
-              </ThemedText>
-            </Pressable>
-          ))}
-        </Group>
       </Section>
     </Screen>
   );
@@ -58,10 +40,9 @@ const TITLE_STYLE = {
   fontWeight: Type.subtitle.fontWeight,
 } as const;
 
-/** Opens the Preferences screen. Bleeds to the screen edges like a native list row. */
-function PreferencesRow() {
+/** Opens another screen over the tabs. Bleeds to the screen edges like a native list row. */
+function NavRow({ title, href }: { title: string; href: Href }) {
   const colors = useTheme();
-  const { t } = useI18n();
   return (
     <Host matchContents={{ vertical: true }} seedColor={colors.primary} style={styles.row}>
       <ListItem
@@ -70,10 +51,10 @@ function PreferencesRow() {
           contentColor: colors.text,
           trailingContentColor: colors.textSecondary,
         }}
-        modifiers={[fillMaxWidth(), clickable(() => router.push('/preferences'))]}>
+        modifiers={[fillMaxWidth(), clickable(() => router.push(href))]}>
         <ListItem.HeadlineContent>
           {/* Same size as the section titles (ThemedText "subtitle"). */}
-          <Text style={TITLE_STYLE}>{t('preferences.title')}</Text>
+          <Text style={TITLE_STYLE}>{title}</Text>
         </ListItem.HeadlineContent>
         <ListItem.TrailingContent>
           <Icon source={CHEVRON_ICON} size={24} />
@@ -146,7 +127,9 @@ function ResetLevel() {
 }
 
 const styles = StyleSheet.create({
+  // The rows sit back to back. The negative margin takes back part of the ListItems' own padding,
+  // so they sit closer to the title above and the section below.
+  rows: { marginVertical: -Spacing.two },
   // Cancels the screen padding so the row and its ripple reach the edges; ListItem pads its content.
   row: { marginHorizontal: -Spacing.three },
-  link: { textDecorationLine: 'underline' },
 });

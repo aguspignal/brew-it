@@ -40,6 +40,46 @@ export function bedtimeLengthMin(s: SleepSettings): number {
 }
 
 /**
+ * Lengths the bedtime range can have, in minutes (data.md §2 Sleep threshold). The end is read as
+ * the first time after the start, so 23:00–22:00 would be 23 h long: the limits keep it sensible.
+ */
+export const BEDTIME_LENGTH_LIMITS = { min: 15, max: 4 * 60 } as const;
+/** Length used when a range has to be rebuilt and its old length does not fit either. */
+const FALLBACK_BEDTIME_LENGTH_MIN = 60;
+
+const DAY_MIN = 24 * 60;
+const wrapMinutes = (m: number): MinutesOfDay => ((m % DAY_MIN) + DAY_MIN) % DAY_MIN;
+const isValidBedtimeLength = (length: number) =>
+  length >= BEDTIME_LENGTH_LIMITS.min && length <= BEDTIME_LENGTH_LIMITS.max;
+
+export function isValidBedtime(s: SleepSettings): boolean {
+  return isValidBedtimeLength(bedtimeLengthMin(s));
+}
+
+/**
+ * Sets one end of the bedtime range to `minutes`. If that makes the range too short or too long,
+ * the other end moves so the range keeps its previous length (or 1 h if that does not fit either).
+ */
+export function withBedtimeEdge(
+  s: SleepSettings,
+  edge: 'bedtimeStart' | 'bedtimeEnd',
+  minutes: MinutesOfDay,
+): SleepSettings {
+  const next = { ...s, [edge]: minutes };
+  if (isValidBedtime(next)) return next;
+  const previous = bedtimeLengthMin(s);
+  const length = isValidBedtimeLength(previous) ? previous : FALLBACK_BEDTIME_LENGTH_MIN;
+  return edge === 'bedtimeStart'
+    ? { ...next, bedtimeEnd: wrapMinutes(minutes + length) }
+    : { ...next, bedtimeStart: wrapMinutes(minutes - length) };
+}
+
+/** The range as given if valid; otherwise the same start with a 1 h range. */
+export function validBedtime(s: SleepSettings): SleepSettings {
+  return isValidBedtime(s) ? s : { ...s, bedtimeEnd: wrapMinutes(s.bedtimeStart + FALLBACK_BEDTIME_LENGTH_MIN) };
+}
+
+/**
  * The bedtime range that is current or next at `nowMs`: the first one whose end is after now.
  * Returns its start and end (epoch ms).
  */

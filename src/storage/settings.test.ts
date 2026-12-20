@@ -18,18 +18,23 @@ describe('parseSettings', () => {
   it('keeps valid stored values', () => {
     const s = parseSettings({
       halfLifeHours: 6.5,
-      sleep: { thresholdMg: 40, bedtimeStart: 22 * 60 + 30, bedtimeEnd: 7 * 60 },
+      sleep: { thresholdMg: 40, bedtimeStart: 22 * 60 + 30, bedtimeEnd: 60 },
       volumeUnit: 'floz',
       language: 'es',
       timeFormat: 'h12',
       dateFormat: 'monthFirst',
     });
     expect(s.halfLifeHours).toBe(6.5);
-    expect(s.sleep).toEqual({ thresholdMg: 40, bedtimeStart: 22 * 60 + 30, bedtimeEnd: 7 * 60 });
+    expect(s.sleep).toEqual({ thresholdMg: 40, bedtimeStart: 22 * 60 + 30, bedtimeEnd: 60 });
     expect(s.volumeUnit).toBe('floz');
     expect(s.language).toBe('es');
     expect(s.timeFormat).toBe('h12');
     expect(s.dateFormat).toBe('monthFirst');
+  });
+
+  it('repairs a stored bedtime range that is too long', () => {
+    const s = parseSettings({ sleep: { thresholdMg: 60, bedtimeStart: 23 * 60, bedtimeEnd: 22 * 60 } });
+    expect(s.sleep).toEqual({ thresholdMg: 60, bedtimeStart: 23 * 60, bedtimeEnd: 0 });
   });
 
   it('clamps numbers into their ranges', () => {

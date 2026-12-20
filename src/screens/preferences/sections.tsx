@@ -15,7 +15,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { HALF_LIFE_DEFAULT_HOURS, HALF_LIFE_LIMITS } from '@/domain/half-life';
 import { ADULT_LIMITS, DAILY_LIMIT_RANGE } from '@/domain/limits';
-import { SLEEP_DEFAULTS, SLEEP_THRESHOLD_LIMITS } from '@/domain/projection';
+import { SLEEP_DEFAULTS, SLEEP_THRESHOLD_LIMITS, withBedtimeEdge } from '@/domain/projection';
 import { type MinutesOfDay, atTimeOfDay } from '@/domain/time-of-day';
 import { useNow } from '@/hooks/use-now';
 import { useSettings } from '@/hooks/use-settings';
@@ -150,7 +150,7 @@ export function SleepSection() {
           accentColor={colors.primary}
           onValueChange={(_, date) => {
             setEditing(null);
-            save('sleep', { ...sleep, [editing]: date.getHours() * 60 + date.getMinutes() });
+            save('sleep', withBedtimeEdge(sleep, editing, date.getHours() * 60 + date.getMinutes()));
           }}
           onDismiss={() => setEditing(null)}
         />

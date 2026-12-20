@@ -36,7 +36,9 @@ export function HistoryScreen() {
   return (
     <View style={styles.root}>
       <Screen title={t('tabs.history')}>
-        <WeeklyChart days={totals} limitMg={settings.limits.dailyMg} todayMs={todayStart} />
+        <View style={styles.chart}>
+          <WeeklyChart days={totals} limitMg={settings.limits.dailyMg} todayMs={todayStart} />
+        </View>
 
         {days.length === 0 ? (
           <ThemedText color="textSecondary">{t('history.empty', { days: HISTORY_DAYS })}</ThemedText>
@@ -68,6 +70,8 @@ export function HistoryScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  /** Added to the screen gap, so the chart stands apart from the list. */
+  chart: { marginBottom: Spacing.three },
   day: { gap: Spacing.two },
   dayHeader: {
     flexDirection: 'row',

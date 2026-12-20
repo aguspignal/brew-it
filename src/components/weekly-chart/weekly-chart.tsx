@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Svg, { Line, Path, Text as SvgText } from 'react-native-svg';
 
-import { Spacing, Type } from '@/constants/theme';
+import { Type } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
-import { type DayTotal, barChartGeometry } from './weekly-chart-geometry';
+import { type DayTotal, LABEL_GAP, barChartGeometry } from './weekly-chart-geometry';
 
 const HEIGHT = 180;
 const LABEL_SIZE = Type.caption.fontSize;
@@ -20,8 +20,8 @@ type Props = {
 };
 
 /**
- * Caffeine per day as bars, each with its total above and its weekday below, and a dashed line
- * at the daily limit. Days over the limit are drawn in the danger color.
+ * Caffeine per day as bars across the full width, each with its total above and its weekday
+ * below, and a dashed line at the daily limit, labeled just above it. Days over the limit are drawn in the danger color.
  */
 export function WeeklyChart({ days, limitMg, todayMs }: Props) {
   const colors = useTheme();
@@ -29,7 +29,7 @@ export function WeeklyChart({ days, limitMg, todayMs }: Props) {
   const [width, setWidth] = useState(0);
 
   const g = useMemo(
-    () => (width > 0 ? barChartGeometry(days, limitMg, { width, height: HEIGHT }) : null),
+    () => (width > 0 ? barChartGeometry(days, limitMg, { width, height: HEIGHT }, LABEL_SIZE) : null),
     [days, limitMg, width],
   );
 
@@ -70,11 +70,11 @@ export function WeeklyChart({ days, limitMg, todayMs }: Props) {
             strokeDasharray="4 3"
           />
           <SvgText
-            x={g.width}
-            y={g.limitY + LABEL_SIZE / 3}
+            x={g.limitLabel.x}
+            y={g.limitLabel.y}
             fontSize={LABEL_SIZE}
             fill={colors.danger}
-            textAnchor="end">
+            textAnchor={g.limitLabel.anchor}>
             {t('units.mg', { value: limitMg })}
           </SvgText>
 
@@ -84,7 +84,7 @@ export function WeeklyChart({ days, limitMg, todayMs }: Props) {
               <SvgText
                 key={`v${b.dayMs}`}
                 x={b.centerX}
-                y={b.topY - Spacing.one}
+                y={b.topY - LABEL_GAP}
                 fontSize={LABEL_SIZE}
                 fill={b.over ? colors.danger : colors.text}
                 textAnchor="middle">
@@ -93,7 +93,7 @@ export function WeeklyChart({ days, limitMg, todayMs }: Props) {
               <SvgText
                 key={`d${b.dayMs}`}
                 x={b.centerX}
-                y={g.height - Spacing.one}
+                y={g.height - LABEL_GAP}
                 fontSize={LABEL_SIZE}
                 fontWeight={today ? '600' : '400'}
                 fill={today ? colors.text : colors.textSecondary}

@@ -1,4 +1,4 @@
-import { BAR_INSETS, MAX_BAR_WIDTH, barChartGeometry, barPath } from './weekly-chart-geometry';
+import { BAR_FILL, BAR_INSETS, barChartGeometry, barPath } from './weekly-chart-geometry';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const week = (mgs: number[]) => mgs.map((mg, i) => ({ dayMs: i * DAY_MS, mg }));
@@ -39,10 +39,31 @@ describe('barChartGeometry', () => {
     expect(g.bars[0].topY).toBe(g.baselineY);
   });
 
-  it('caps the bar width on wide screens', () => {
+  it('grows the bars with the width', () => {
     const g = barChartGeometry(week([100]), 400, { width: 1000, height: 180 });
     const xs = g.bars[0].path.match(/[MHQ]\s?(-?[\d.]+)/g)!.map((s) => Number(s.slice(1)));
-    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(MAX_BAR_WIDTH);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(1000 * BAR_FILL);
+  });
+
+  it('spans the bars and limit line across the full width', () => {
+    const g = barChartGeometry(week([100, 200]), 400, size);
+    expect(g.plot.left).toBe(0);
+    expect(g.plot.width).toBe(size.width);
+  });
+
+  it('puts the limit label above the line at the right end', () => {
+    const g = barChartGeometry(week([100, 100, 100]), 400, size);
+    expect(g.limitLabel).toEqual({ x: size.width, y: g.limitY - 4, anchor: 'end' });
+  });
+
+  it('moves the limit label to the left end when the last bar reaches it', () => {
+    const g = barChartGeometry(week([100, 100, 390]), 400, size);
+    expect(g.limitLabel).toEqual({ x: 0, y: g.limitY - 4, anchor: 'start' });
+  });
+
+  it('keeps the limit label on the right when both end bars reach it', () => {
+    const g = barChartGeometry(week([500, 100, 500]), 400, size);
+    expect(g.limitLabel.anchor).toBe('end');
   });
 });
 

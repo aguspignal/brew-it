@@ -47,7 +47,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Storage: on-device SQLite only (`src/storage/`). No accounts, no backend. Schema changes: append a migration to `MIGRATIONS` in `src/storage/database.ts`; never edit a shipped one.
 - UI: `@expo/ui` (Jetpack Compose) for controls, React Native StyleSheet with tokens from `src/constants/theme.ts` for layout. No hardcoded colors in screens.
 - Theme: fixed coffee palette, light and dark, follows the system setting.
-- Navigation: bottom tabs Today / History / Settings; adding a drink opens the `log-drink` form sheet. Settings has a Preferences row that opens the `preferences` screen full screen over the tabs, with a native header (half-life, sleep, units and format, language).
+- Navigation: bottom tabs Today / History / Settings; adding a drink opens the `log-drink` screen full screen over the tabs, with a native header; saving returns to Today. Settings has a Preferences row that opens the `preferences` screen full screen over the tabs, with a native header (half-life, sleep, units and format, language), and below it an Information row that opens the `information` screen the same way (disclaimers, sources, legal; legal links live in `src/constants/legal.ts` and show greyed out until they have a URL).
 - Chart: drawn with `react-native-svg`. Today shows −6 h to +18 h of the model's ±24 h curve (logged part solid, projection dashed), with the sleep threshold, bedtime band, now line and drink markers. Drag along it to read time and mg.
 - i18n: English + Spanish (`src/i18n/`). Every user-visible string goes in both `en.ts` and `es.ts`; a test checks the keys match. Language setting: phone (default) / English / Español.
 - Time format: phone (default) / 24 h / 12 h, for every time shown and the time pickers. Date format: phone (default) / day first / month first, always weekday + day + short month ("Sun, 20 Dec"). Format through `useI18n().formatTime` / `formatDate`, never `toLocale*String` in screens.
@@ -55,7 +55,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Daily totals use local calendar days (midnight). A drink counts on the day it started.
 - Level reset: clears only drinks logged before it (`created_at` < reset time); a drink logged later counts even if it started earlier. Resets are not marked on the chart.
 - Half-life: one value in hours set by the user (default 5 h, 1.5–9.5 h, 0.5 h steps). No smoker, pill, pregnancy or other modifiers.
-- Sleep: bedtime range (default 23:00–00:00) and sleep threshold (default 60 mg, 5–200 mg) are set in Settings.
+- Sleep: bedtime range (default 23:00–00:00, 15 min to 4 h long, may cross midnight; a pick that breaks that moves the other end) and sleep threshold (default 60 mg, 5–200 mg) are set in Settings.
 - Daily limit: set in Preferences (default 400 mg, 50–600 mg, 25 mg steps). Used by Today's total and the History chart.
 - Logging: home brew only for now. Water ml is shown as a brew ratio and does not change caffeine per gram (data.md §3a). For every method except the espresso family the form asks how much was drunk (ml, prefilled with the whole brew); fraction drunk = ml drunk ÷ water, plain ratio. Drinking time defaults to 5 min for every method.
 - Domain logic stays pure TypeScript with colocated `*.test.ts` files. Run `npm test`, `npm run typecheck` and `npm run lint` before finishing.

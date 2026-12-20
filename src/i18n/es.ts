@@ -48,7 +48,6 @@ export const es: Dictionary = {
     duration: 'Tiempo de consumo',
     durationHint: '0 min = todo de una vez',
     estimate: 'Cafeína estimada',
-    estimateNote: '±25%: los granos varían mucho.',
     singleDoseWarning: 'Supera la guía de {{mg}} mg por dosis.',
     save: 'Guardar',
     invalid: 'Ingresa al menos 1 g de café.',
@@ -67,6 +66,14 @@ export const es: Dictionary = {
   },
   preferences: {
     title: 'Preferencias',
+  },
+  information: {
+    title: 'Información',
+    disclaimersTitle: 'Avisos',
+    sourcesTitle: 'Fuentes',
+    legalTitle: 'Legal',
+    privacyPolicy: 'Política de privacidad',
+    termsOfService: 'Términos del servicio',
   },
   settings: {
     halfLifeTitle: 'Vida media de la cafeína',
@@ -95,7 +102,7 @@ export const es: Dictionary = {
     saveFailed: 'No se pudo guardar el ajuste. Inténtalo de nuevo.',
     levelTitle: 'Nivel de cafeína',
     resetLevelInfo:
-      'Pone la cafeína en tu cuerpo en 0 mg ahora. Tus bebidas siguen en tu registro y en los totales diarios. Las bebidas que registres después cuentan, aunque las hayas tomado antes.',
+      'Pone la cafeína en tu cuerpo en 0 mg ahora. Tus bebidas siguen en tu registro y en los totales diarios.',
     resetLevel: 'Reiniciar nivel de cafeína',
     lastReset: 'Último reinicio: {{date}}, {{time}}',
     resetFailed: 'No se pudo reiniciar el nivel. Inténtalo de nuevo.',
@@ -104,8 +111,6 @@ export const es: Dictionary = {
       'Tu nivel será 0 mg a partir de ahora. Las bebidas registradas siguen en el Historial y en los totales diarios.',
     resetConfirm: 'Reiniciar',
     cancel: 'Cancelar',
-    disclaimersTitle: 'Avisos',
-    sourcesTitle: 'Fuentes',
   },
   languages: {
     en: 'English',

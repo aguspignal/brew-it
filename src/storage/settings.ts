@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { HALF_LIFE_DEFAULT_HOURS, HALF_LIFE_LIMITS } from '@/domain/half-life';
 import { ADULT_LIMITS, DAILY_LIMIT_RANGE, type Limits } from '@/domain/limits';
-import { SLEEP_DEFAULTS, SLEEP_THRESHOLD_LIMITS, type SleepSettings } from '@/domain/projection';
+import { SLEEP_DEFAULTS, SLEEP_THRESHOLD_LIMITS, type SleepSettings, validBedtime } from '@/domain/projection';
 import {
   DATE_FORMATS,
   type DateFormat,
@@ -59,7 +59,8 @@ export function parseSettings(stored: Partial<Record<string, unknown>>): Setting
   const limits = isRecord(stored.limits) ? stored.limits : {};
   return {
     halfLifeHours: numberIn(stored.halfLifeHours, d.halfLifeHours, HALF_LIFE_LIMITS.min, HALF_LIFE_LIMITS.max),
-    sleep: {
+    // A range stored before the length limits existed may be too long; validBedtime repairs it.
+    sleep: validBedtime({
       thresholdMg: numberIn(
         sleep.thresholdMg,
         d.sleep.thresholdMg,
@@ -68,7 +69,7 @@ export function parseSettings(stored: Partial<Record<string, unknown>>): Setting
       ),
       bedtimeStart: minutesOfDay(sleep.bedtimeStart, d.sleep.bedtimeStart),
       bedtimeEnd: minutesOfDay(sleep.bedtimeEnd, d.sleep.bedtimeEnd),
-    },
+    }),
     limits: {
       dailyMg: numberIn(limits.dailyMg, d.limits.dailyMg, DAILY_LIMIT_RANGE.min, DAILY_LIMIT_RANGE.max),
       singleDoseMg: numberIn(limits.singleDoseMg, d.limits.singleDoseMg, 1, Number.MAX_SAFE_INTEGER),
