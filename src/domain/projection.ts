@@ -61,18 +61,20 @@ export type Projection = {
 /** How far ahead to search for the below-threshold time. */
 const THRESHOLD_SEARCH_HOURS = 48;
 
+/** `resetsMs`: times the user reset the level to 0 (data.md §2 Level reset). */
 export function project(
   intakes: readonly Intake[],
   profile: HalfLifeProfile,
   sleep: SleepSettings,
   nowMs: number,
+  resetsMs: readonly number[] = [],
 ): Projection {
   const halfLifeHours = effectiveHalfLifeHours(profile);
   const params = { halfLifeHours };
 
   const bedtime = nextBedtime(nowMs, sleep);
   const horizonEnd = Math.max(nowMs + THRESHOLD_SEARCH_HOURS * HOUR_MS, bedtime.endMs);
-  const full = simulateBody(intakes, params, nowMs - 24 * HOUR_MS, horizonEnd);
+  const full = simulateBody(intakes, params, nowMs - 24 * HOUR_MS, horizonEnd, resetsMs);
 
   const curveLength = 48 * 60 + 1;
   const curve: BodySeries = { ...full, bodyMg: full.bodyMg.subarray(0, curveLength) };

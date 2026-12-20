@@ -21,6 +21,10 @@ dBody/dt = ka · Gut − ke · Body      // Body = "caffeine in body" (mg)
 
 Simulate in 1-min steps. Report the bedtime value at the start of the bedtime range.
 
+### Level reset
+
+The user can reset the caffeine level (Settings). At the reset time, Gut and Body are set to 0; drinks swallowed after it count as usual. Drinks before it stay in the log and still count in daily totals.
+
 ### Defaults
 
 | Parameter                   | Value            | Note                                                                          |

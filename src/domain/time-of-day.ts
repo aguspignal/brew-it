@@ -30,3 +30,18 @@ export function atTimeOfDay(ms: number, minutes: MinutesOfDay, dayOffset = 0): n
   d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
   return d.getTime();
 }
+
+/** Groups items by the local calendar day of `timeOf(item)`, newest day first. Items keep their order. */
+export function groupByLocalDay<T>(
+  items: readonly T[],
+  timeOf: (item: T) => number,
+): { dayMs: number; items: T[] }[] {
+  const groups = new Map<number, T[]>();
+  for (const item of items) {
+    const day = startOfLocalDay(timeOf(item));
+    const group = groups.get(day);
+    if (group) group.push(item);
+    else groups.set(day, [item]);
+  }
+  return [...groups.entries()].sort(([a], [b]) => b - a).map(([dayMs, group]) => ({ dayMs, items: group }));
+}

@@ -1,30 +1,27 @@
-import { addDatabaseChangeListener, useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import type { SQLiteDatabase } from 'expo-sqlite';
+import { useCallback } from 'react';
 
 import { HOUR_MS } from '@/domain/pharmacokinetics';
 import { type LoggedDrink, listDrinksSince } from '@/storage/drinks-repo';
+
+import { useTableQuery } from './use-table-query';
+
+const NO_DRINKS: LoggedDrink[] = [];
 
 /**
  * Drinks from the last `days` days, kept up to date when the drinks table changes.
  * 7 days covers ten half-lives even at the 15 h pregnancy maximum.
  */
 export function useRecentDrinks(days = 7): LoggedDrink[] {
-  const db = useSQLiteContext();
-  const [drinks, setDrinks] = useState<LoggedDrink[]>([]);
+  const load = useCallback(
+    (db: SQLiteDatabase) => listDrinksSince(db, Date.now() - days * 24 * HOUR_MS),
+    [days],
+  );
+  return useTableQuery('drinks', load, NO_DRINKS);
+}
 
-  useEffect(() => {
-    let alive = true;
-    const load = () =>
-      listDrinksSince(db, Date.now() - days * 24 * HOUR_MS).then((d) => alive && setDrinks(d));
-    load();
-    const sub = addDatabaseChangeListener((e) => {
-      if (e.tableName === 'drinks') load();
-    });
-    return () => {
-      alive = false;
-      sub.remove();
-    };
-  }, [db, days]);
-
-  return drinks;
+/** Drinks that started at or after `sinceMs`, oldest first, kept up to date. */
+export function useDrinksSince(sinceMs: number): LoggedDrink[] {
+  const load = useCallback((db: SQLiteDatabase) => listDrinksSince(db, sinceMs), [sinceMs]);
+  return useTableQuery('drinks', load, NO_DRINKS);
 }

@@ -28,15 +28,15 @@ Rebuild the dev client only after adding a library with native code. JavaScript 
 src/
   app/            Expo Router routes only: (tabs)/index, history, settings; log-drink (form sheet)
   screens/        Screen bodies rendered by the routes
-  components/     Shared UI (Screen, ThemedText, ThemedView)
+  components/     Shared UI (Screen, ThemedText, ThemedView, Stepper, DrinkList with delete + undo)
   domain/         Pure TypeScript caffeine logic, no React (unit tested)
     pharmacokinetics.ts   Gut → body → elimination simulation, 1-min steps
     projection.ts         Now / ±24 h curve / bedtime value / below-threshold time
     half-life.ts          Presets and modifiers
     limits.ts             Daily totals (local midnight) and limits
     drinks/               Home-brew formula and serving defaults
-  storage/        SQLite schema, migrations, drinks and settings repositories
-  hooks/          useSettings, useRecentDrinks, useProjection, useNow, useTheme
+  storage/        SQLite schema, migrations, drinks, level-reset and settings repositories
+  hooks/          useSettings, useRecentDrinks, useLevelResets, useProjection, useNow, useTheme
   i18n/           English + Spanish strings, language follows the phone
   constants/      Theme tokens (coffee palette, light/dark), sources
 ```

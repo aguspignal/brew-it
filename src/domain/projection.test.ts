@@ -61,6 +61,13 @@ describe('project', () => {
     expect(p.curve.bodyMg.length).toBe(48 * 60 + 1);
   });
 
+  it('starts from 0 after a level reset', () => {
+    const p = project(intakes, typical, SLEEP_DEFAULTS, day(15, 16), [day(15, 15, 30)]);
+    expect(p.nowMg).toBe(0);
+    expect(p.bedtime.mg).toBe(0);
+    expect(p.belowThresholdAtMs).toBe(day(15, 16));
+  });
+
   it('flags a bedtime over the threshold', () => {
     const late = [{ startMs: day(15, 20), durationMin: 10, mg: 150 }];
     const p = project(late, typical, SLEEP_DEFAULTS, day(15, 20));

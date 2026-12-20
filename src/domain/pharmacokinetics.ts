@@ -8,6 +8,9 @@
  * Each drink feeds the gut at a constant rate over its logged duration.
  * Stepped in 1-minute steps using the exact solution of the linear system for a
  * constant input over each step, so the step size adds no numerical error.
+ *
+ * A level reset (data.md §2 Level reset) empties gut and body at its minute; whatever is
+ * swallowed from then on counts again.
  */
 
 export const MINUTE_MS = 60_000;
@@ -66,12 +69,14 @@ function bolusAmountIn(intake: Intake, a: number, b: number, absorbedFraction: n
 /**
  * Simulates caffeine in the body from `fromMs` to `toMs` (inclusive), one sample per minute.
  * Intakes before `fromMs` are simulated too, so their leftovers are included.
+ * At each time in `resetsMs` the level drops to 0 (the sample at that minute is 0).
  */
 export function simulateBody(
   intakes: readonly Intake[],
   params: PkParams,
   fromMs: number,
   toMs: number,
+  resetsMs: readonly number[] = [],
 ): BodySeries {
   const ka = params.kaPerHour ?? PK_DEFAULTS.kaPerHour;
   const fraction = params.absorbedFraction ?? PK_DEFAULTS.absorbedFraction;
@@ -83,8 +88,13 @@ export function simulateBody(
   const outEnd = floorToMinute(toMs);
   const sampleCount = Math.max(0, Math.round((outEnd - outStart) / MINUTE_MS)) + 1;
 
-  const ignoreBefore =
-    outStart - PK_DEFAULTS.ignoreAfterHalfLives * params.halfLifeHours * HOUR_MS;
+  const resetMinutes = new Set(resetsMs.map(floorToMinute));
+  // Nothing swallowed before the last reset at or before the window is left inside it.
+  const lastResetBeforeWindow = Math.max(-Infinity, ...[...resetMinutes].filter((r) => r <= outStart));
+  const ignoreBefore = Math.max(
+    outStart - PK_DEFAULTS.ignoreAfterHalfLives * params.halfLifeHours * HOUR_MS,
+    lastResetBeforeWindow,
+  );
   const relevant = intakes.filter(
     (i) => i.mg > 0 && i.startMs + i.durationMin * MINUTE_MS >= ignoreBefore && i.startMs <= outEnd,
   );
@@ -107,6 +117,10 @@ export function simulateBody(
   let gut = 0;
   let body = 0;
   for (let t = simStart; t <= outEnd; t += MINUTE_MS) {
+    if (resetMinutes.has(t)) {
+      gut = 0;
+      body = 0;
+    }
     if (t >= outStart) bodyMg[(t - outStart) / MINUTE_MS] = body;
     if (t === outEnd) break;
 

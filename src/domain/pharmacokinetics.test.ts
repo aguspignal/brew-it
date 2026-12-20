@@ -90,6 +90,46 @@ describe('simulateBody', () => {
   });
 });
 
+describe('simulateBody with level resets', () => {
+  const p = { halfLifeHours: 5 };
+  const coffee: Intake = { startMs: T0, durationMin: 0, mg: 150 };
+
+  it('drops the level to 0 at the reset and keeps it there without new drinks', () => {
+    const series = simulateBody([coffee], p, T0, at(6), [at(2)]);
+    expect(bodyAt(series, at(1, 59))!).toBeGreaterThan(100);
+    expect(bodyAt(series, at(2))).toBe(0);
+    expect(bodyAt(series, at(5))).toBe(0);
+  });
+
+  it('counts drinks after the reset as if nothing came before', () => {
+    const later: Intake = { startMs: at(3), durationMin: 10, mg: 80 };
+    const withReset = simulateBody([coffee, later], p, T0, at(8), [at(2)]);
+    const onlyLater = simulateBody([later], p, T0, at(8));
+    for (const h of [3, 4, 6, 8]) {
+      expect(bodyAt(withReset, at(h))!).toBeCloseTo(bodyAt(onlyLater, at(h))!, 9);
+    }
+  });
+
+  it('keeps the part of a drink swallowed after the reset', () => {
+    const sipped: Intake = { startMs: T0, durationMin: 60, mg: 120 };
+    const series = simulateBody([sipped], p, T0, at(3), [at(0, 30)]);
+    expect(bodyAt(series, at(0, 30))).toBe(0);
+    expect(bodyAt(series, at(1))!).toBeGreaterThan(0);
+    expect(bodyAt(series, at(1))!).toBeLessThan(bodyAt(simulateBody([sipped], p, T0, at(3)), at(1))!);
+  });
+
+  it('applies a reset from before the window', () => {
+    const series = simulateBody([coffee], p, at(4), at(5), [at(2)]);
+    expect(bodyAt(series, at(4))).toBe(0);
+  });
+
+  it('ignores a reset before any drink', () => {
+    const withReset = simulateBody([coffee], p, T0, at(6), [T0 - HOUR_MS]);
+    const without = simulateBody([coffee], p, T0, at(6));
+    expect(Array.from(withReset.bodyMg)).toEqual(Array.from(without.bodyMg));
+  });
+});
+
 describe('timeBelowThreshold', () => {
   const series = simulateBody([{ startMs: T0, durationMin: 0, mg: 150 }], { halfLifeHours: 5 }, T0, at(24));
 

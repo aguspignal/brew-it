@@ -1,23 +1,28 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { DrinkList } from '@/components/drink-list/drink-list';
+import { useDrinkDeletion } from '@/components/drink-list/use-drink-deletion';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Radius, Spacing } from '@/constants/theme';
+import { startOfLocalDay } from '@/domain/time-of-day';
 import { useProjection } from '@/hooks/use-projection';
 import { useSettings } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 
-/** Placeholder Today screen: shows the model's numbers as text until the curve UI is built. */
+/** Today screen: the model's numbers as text (until the curve UI is built) and today's drinks. */
 export function TodayScreen() {
   const colors = useTheme();
   const { t, formatTime } = useI18n();
   const { settings } = useSettings();
-  const { now, projection, today } = useProjection();
+  const { now, projection, today, todayDrinks, lastResetMs } = useProjection();
+  const deletion = useDrinkDeletion(FAB_BOTTOM + FAB_HEIGHT + Spacing.two);
   const threshold = settings.sleep.thresholdMg;
   const below = projection.belowThresholdAtMs;
+  const resetToday = lastResetMs != null && startOfLocalDay(lastResetMs) === startOfLocalDay(now);
 
   const belowText =
     below == null
@@ -34,6 +39,11 @@ export function TodayScreen() {
             {t('today.inBodyNow')}
           </ThemedText>
           <ThemedText type="display">{t('units.mg', { value: Math.round(projection.nowMg) })}</ThemedText>
+          {resetToday ? (
+            <ThemedText type="caption" color="textSecondary">
+              {t('today.resetAt', { time: formatTime(lastResetMs) })}
+            </ThemedText>
+          ) : null}
         </ThemedView>
 
         <ThemedView background="surface" style={styles.card}>
@@ -52,6 +62,13 @@ export function TodayScreen() {
           </ThemedText>
         </ThemedView>
 
+        <ThemedText type="subtitle">{t('today.drinksTitle')}</ThemedText>
+        {todayDrinks.length > 0 ? (
+          <DrinkList drinks={todayDrinks} onDelete={deletion.remove} />
+        ) : (
+          <ThemedText color="textSecondary">{t('today.noDrinks')}</ThemedText>
+        )}
+
         <ThemedText color="textSecondary">{t('today.placeholder')}</ThemedText>
       </Screen>
 
@@ -68,9 +85,14 @@ export function TodayScreen() {
           {t('today.addDrink')}
         </ThemedText>
       </Pressable>
+
+      {deletion.snackbar}
     </View>
   );
 }
+
+const FAB_HEIGHT = 56;
+const FAB_BOTTOM = Spacing.three;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
@@ -82,8 +104,8 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: Spacing.three,
-    bottom: Spacing.three,
-    height: 56,
+    bottom: FAB_BOTTOM,
+    height: FAB_HEIGHT,
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.medium,
     flexDirection: 'row',

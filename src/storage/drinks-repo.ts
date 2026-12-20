@@ -59,8 +59,22 @@ export async function insertDrink(
   drink: Omit<LoggedDrink, 'id' | 'createdAt'>,
 ): Promise<LoggedDrink> {
   const full: LoggedDrink = { ...drink, id: newId(), createdAt: Date.now() };
+  await writeDrink(db, full);
+  return full;
+}
+
+/** Puts a deleted drink back with its original id (undo). Does nothing if it still exists. */
+export async function restoreDrink(db: SQLiteDatabase, drink: LoggedDrink): Promise<void> {
+  await writeDrink(db, drink, 'INSERT OR IGNORE');
+}
+
+async function writeDrink(
+  db: SQLiteDatabase,
+  full: LoggedDrink,
+  verb: 'INSERT' | 'INSERT OR IGNORE' = 'INSERT',
+): Promise<void> {
   await db.runAsync(
-    `INSERT INTO drinks (id, started_at, duration_min, mg, mg_low, mg_high, kind, source, label, details, created_at)
+    `${verb} INTO drinks (id, started_at, duration_min, mg, mg_low, mg_high, kind, source, label, details, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     full.id,
     full.startedAt,
@@ -74,7 +88,6 @@ export async function insertDrink(
     JSON.stringify(full.details),
     full.createdAt,
   );
-  return full;
 }
 
 export async function deleteDrink(db: SQLiteDatabase, id: string): Promise<void> {

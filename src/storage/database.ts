@@ -34,6 +34,14 @@ const MIGRATIONS: readonly string[] = [
     value TEXT NOT NULL               -- JSON
   );
   `,
+  `
+  -- Times the user reset the caffeine level: the body level is 0 from each one on.
+  CREATE TABLE level_resets (
+    id TEXT PRIMARY KEY NOT NULL,
+    reset_at INTEGER NOT NULL         -- epoch ms
+  );
+  CREATE INDEX level_resets_reset_at ON level_resets (reset_at);
+  `,
 ];
 
 export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
