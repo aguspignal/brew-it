@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Caffeine Tracker",
-    "slug": "caffeine-tracker",
+    "name": "Brew It",
+    "slug": "brew-it",
     "version": "1.0.0",
     "platforms": [
       "android"
     ],
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "caffeinetracker",
+    "scheme": "brewit",
     "userInterfaceStyle": "automatic",
     "android": {
-      "package": "com.caffeinetracker.app",
+      "package": "com.aguspignal.brewit",
       "adaptiveIcon": {
         "backgroundColor": "#6F4E37",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

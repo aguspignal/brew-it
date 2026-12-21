@@ -1,6 +1,6 @@
-# Caffeine Tracker
+# Brew It
 
-Android caffeine tracker built with Expo (SDK 58), Expo Router and TypeScript. The caffeine data and model are specified in [data.md](data.md)
+Android caffeine tracking app built with Expo (SDK 58), Expo Router and TypeScript. The caffeine data and model are specified in [data.md](data.md)
 
 ## Run it
 

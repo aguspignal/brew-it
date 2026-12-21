@@ -1,4 +1,4 @@
-# Caffeine Tracker
+# Brew It
 
 ## 1. What the app does
 
