@@ -8,13 +8,13 @@ import { type Estimate, withBand } from './estimate';
 export const BREW_YIELD_MG_PER_G = {
   pourOver: 9.5,
   drip: 10,
-  aeropress: 10,
+  aeropress: 9.7,
   frenchPress: 8.2,
   coldBrew: 9.7,
   moka: 10,
   espresso: 8,
   lungo: 10,
-  ristretto: 5,
+  ristretto: 6,
 } as const;
 
 export type BrewMethod = keyof typeof BREW_YIELD_MG_PER_G;

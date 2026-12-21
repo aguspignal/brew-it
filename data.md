@@ -61,13 +61,13 @@ Priority: a value the brand publishes > a custom drink the user saved > these de
 | --------------------- | ------- | ------------------------------------------------------------------------------------- |
 | V60 / pour-over       | 9.5     | 10.2 (Angeloni 2019); ≈9.4 (Hoffmann: 18 g / 300 ml → 170 mg)                         |
 | Drip / filter machine | 10      | ≈8.4 (Ludwig 2012), ≈12.8 (Caporaso 2014) [derived from reported concentrations]      |
-| AeroPress             | 10      | 10.1 (Angeloni)                                                                       |
+| AeroPress             | 9.7     | 10.1 (Angeloni); ≈7.5–10.5 (Lindsey 2024: 134–165 mg per 8 oz at 15:1) [derived]      |
 | French press          | 8.2     | 6.9 (Angeloni) vs ≈8–11 (Rao 2020) [derived]; the studies disagree                    |
 | Cold brew             | 9.7     | 9.7 (Angeloni: 25 g / 250 ml, ≈4.7 h)                                                 |
 | Moka pot              | 10      | 10.2 (Angeloni)                                                                       |
 | Espresso (≈1:2)       | 8       | ≈8.7 (Angeloni), ≈8.5–8.8 (Ludwig 2014: 65–68% of 13 mg/g), ≈6.1 (Hoffmann) [derived] |
 | Lungo (≈1:2.5+)       | 10      | ≈11 (Ludwig 2014: 84–88% recovered with more water) [derived]                         |
-| Ristretto (≈1:1)      | 5       | Low confidence: 4.1 (Angeloni) to ≈8.5 (Ludwig 2014)                                  |
+| Ristretto (≈1:1)      | 6       | Low confidence: 4.1 (Angeloni), 6.5 (Schmieder 2023), ≈8.5 (Ludwig 2014) [derived]    |
 
 - Species factor: arabica 1.0; robusta 1.6 (studies show 1.4–1.8x, up to about 2x).
   Blends: 1 + 0.6 \* robusta_share.
